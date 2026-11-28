@@ -54,15 +54,4 @@ class QuestionsTableTest extends TestCase
 
         parent::tearDown();
     }
-
-    /**
-     * Test validationDefault method
-     *
-     * @return void
-     * @uses \App\Model\Table\QuestionsTable::validationDefault()
-     */
-    public function testValidationDefault(): void
-    {
-        $this->markTestIncomplete('Not implemented yet.');
-    }
 }
