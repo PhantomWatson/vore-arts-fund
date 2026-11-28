@@ -11,6 +11,13 @@ use Cake\TestSuite\Fixture\TestFixture;
 class QuestionsFixture extends TestFixture
 {
     /**
+     * Throw an exception if a record has a field that isn't in the table schema, instead of silently dropping it
+     *
+     * @var bool
+     */
+    protected bool $strictFields = true;
+
+    /**
      * Init method
      *
      * @return void
@@ -23,8 +30,8 @@ class QuestionsFixture extends TestFixture
                 'question' => 'Lorem ipsum dolor sit amet, aliquet feugiat. Convallis morbi fringilla gravida, phasellus feugiat dapibus velit nunc, pulvinar eget sollicitudin venenatis cum nullam, vivamus ut a sed, mollitia lectus. Nulla vestibulum massa neque ut et, id hendrerit sit, feugiat in taciti enim proin nibh, tempor dignissim, rhoncus duis vestibulum nunc mattis convallis.',
                 'enabled' => 1,
                 'weight' => 1,
-                'created' => 1654937326,
-                'modified' => 1654937326,
+                'created' => '2022-06-11 08:48:46',
+                'modified' => '2022-06-11 08:48:46',
             ],
         ];
         parent::init();

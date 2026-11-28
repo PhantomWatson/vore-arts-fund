@@ -11,6 +11,13 @@ use Cake\TestSuite\Fixture\TestFixture;
 class ArticleImagesFixture extends TestFixture
 {
     /**
+     * Throw an exception if a record has a field that isn't in the table schema, instead of silently dropping it
+     *
+     * @var bool
+     */
+    protected bool $strictFields = true;
+
+    /**
      * Init method
      *
      * @return void

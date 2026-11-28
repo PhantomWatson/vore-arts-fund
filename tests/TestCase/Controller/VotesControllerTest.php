@@ -29,16 +29,6 @@ class VotesControllerTest extends TestCase
     ];
 
     /**
-     * Test beforeFilter method
-     *
-     * @return void
-     */
-    public function testBeforeFilter()
-    {
-        $this->markTestIncomplete('Not implemented yet.');
-    }
-
-    /**
      * Tests the voting page when no funding cycle is currently voting
      *
      * @return void
