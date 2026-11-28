@@ -275,11 +275,17 @@ class Project extends Entity
         throw new InternalErrorException("Unrecognized status: $currentStatusId");
     }
 
-    public function canTransitionTo($statusId)
+    /**
+     * Returns TRUE if this project can be transitioned to the given status
+     *
+     * @param int $statusId
+     * @return bool
+     */
+    public function canTransitionTo(int $statusId): bool
     {
-        $options = self::getValidStatusOptions($statusId);
+        $options = self::getValidStatusOptions($this->status_id);
 
-        return key_exists($statusId, $options);
+        return in_array($statusId, $options);
     }
 
     /**
@@ -393,7 +399,7 @@ class Project extends Entity
     protected function _getStatusSummary()
     {
         $retval = '';
-        $startsWithVowel = in_array(substr($this->category->name, 0, 1), ['a', 'e', 'i', 'o', 'u']);
+        $startsWithVowel = in_array(strtolower(substr($this->category->name, 0, 1)), ['a', 'e', 'i', 'o', 'u']);
         switch ($this->category->name) {
             case 'Other':
                 $retval .= 'A miscellaneous';
