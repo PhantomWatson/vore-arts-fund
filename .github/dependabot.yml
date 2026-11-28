@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directories:
+      - "/config/webpack"
+      - "/webroot/image-uploader"
+      - "/webroot/repayment-form"
+      - "/webroot/rich-text-editor"
+      - "/webroot/transaction-form"
+      - "/webroot/vote-app"
+    schedule:
+      interval: "monthly"
+    groups:
+      major-bump:
+        update-types:
+          - "major"
+      minor-bump:
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      major-bump:
+        update-types:
+          - "major"
+      minor-bump:
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
