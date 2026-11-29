@@ -7,7 +7,9 @@ use App\Test\TestCase\LoginTrait;
 use Cake\ORM\TableRegistry;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReCaptcha\ReCaptcha;
+use ReCaptcha\RequestMethod;
 use ReCaptcha\Response as ReCaptchaResponse;
 
 /**
@@ -151,6 +153,50 @@ class UsersControllerTest extends TestCase
         $this->post('/register', $this->getRegistrationData());
 
         $this->assertNoRedirect();
+        $count = TableRegistry::getTableLocator()
+            ->get('Users')
+            ->find()
+            ->where(['email' => 'test@voreartsfund.org'])
+            ->count();
+        $this->assertSame(0, $count);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function invalidCaptchaFieldProvider(): array
+    {
+        return [
+            'array' => [['g-recaptcha-response' => ['test']]],
+            'missing' => [[]],
+        ];
+    }
+
+    /**
+     * Tests that a missing or malformed CAPTCHA response is rejected without causing an error
+     *
+     * This uses a real reCAPTCHA client, so that the library's handling of the submitted value is tested
+     *
+     * @param array<string, mixed> $captchaData The CAPTCHA field to submit, if any
+     * @return void
+     */
+    #[DataProvider('invalidCaptchaFieldProvider')]
+    public function testRegisterWithInvalidCaptchaField(array $captchaData): void
+    {
+        $this->mockService(ReCaptcha::class, function () {
+            $requestMethod = $this->createMock(RequestMethod::class);
+            $requestMethod->expects($this->never())->method('submit');
+
+            return new ReCaptcha('test-secret', $requestMethod);
+        });
+        $this->enableRetainFlashMessages();
+        $data = $this->getRegistrationData();
+        unset($data['g-recaptcha-response']);
+
+        $this->post('/register', $captchaData + $data);
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('missing-input-response');
         $count = TableRegistry::getTableLocator()
             ->get('Users')
             ->find()
