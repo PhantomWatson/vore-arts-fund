@@ -11,7 +11,7 @@ $config = [
     'debug' => true,
 
     'Security' => [
-        'salt' => '',
+        'salt' => '__SALT__',
     ],
 
     /**
@@ -100,14 +100,18 @@ $config = [
         ],
 
         /**
-         * The test connection is used during the test suite.
+         * The test connection is used during the test suite. Its contents are destroyed by tests, so it must never
+         * point to the same database as the default connection.
+         *
+         * The Docker configuration and the GitHub test workflow set these environment variables.
          */
         'test' => [
-            'username' => 'voreMysqlUser',
-            'password' => 'voreMysqlPass',
-            'database' => 'vore_test',
+            'database' => env('TESTING_DATABASE_NAME', 'vore_test'),
             'encoding' => 'utf8mb4',
-            'host' => 'localhost',
+            'host' => env('TESTING_DATABASE_HOST', 'vore_mysql'),
+            'password' => env('TESTING_DATABASE_PASSWORD', 'voreMysqlPass'),
+            'port' => env('TESTING_DATABASE_PORT', '3306'),
+            'username' => env('TESTING_DATABASE_USERNAME', 'voreMysqlUser'),
         ],
     ],
 
