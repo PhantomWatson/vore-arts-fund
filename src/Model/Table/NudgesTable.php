@@ -111,6 +111,6 @@ class NudgesTable extends Table
         }
 
         $alert = new ErrorAlert();
-        $alert->send('Unable to save nudge: ' . print_r(compact($userId, $projectId, $type), true));
+        $alert->send('Unable to save nudge: ' . print_r(compact('userId','projectId', 'type'), true));
     }
 }
