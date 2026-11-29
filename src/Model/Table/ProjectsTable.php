@@ -402,19 +402,6 @@ class ProjectsTable extends Table
     }
 
     /**
-     * Modifies a query to only return projects that can be displayed to the public
-     *
-     * @param \Cake\ORM\Query $query
-     * @return \Cake\ORM\Query
-     */
-    public function findPublic(Query $query): Query
-    {
-        return $query->where(function (QueryExpression $exp) {
-            return $exp->in('status', Project::VIEWABLE_STATUSES);
-        });
-    }
-
-    /**
      * Normalizes line breaks so that string lengths match what the browser enforced with `maxlength`
      *
      * Browsers count a textarea line break as one character but submit it as CRLF (two characters)
