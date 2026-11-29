@@ -4,12 +4,9 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 use App\Model\Entity\Question;
-use Cake\Datasource\EntityInterface;
-use Cake\Datasource\ResultSetInterface;
 use Cake\ORM\Query;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
-use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 
 /**
@@ -65,7 +62,9 @@ class QuestionsTable extends Table
     {
         $validator
             ->scalar('question')
-            ->allowEmptyString('question');
+            ->requirePresence('question', 'create')
+            ->notEmptyString('question')
+            ->notBlank('question');
 
         $validator
             ->boolean('enabled')

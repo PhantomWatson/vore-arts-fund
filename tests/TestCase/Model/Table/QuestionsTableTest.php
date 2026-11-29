@@ -50,8 +50,13 @@ class QuestionsTableTest extends TestCase
     {
         return [
             'valid' => [['enabled' => true, 'question' => 'Why?', 'weight' => 1], []],
-            'wrong types' => [['enabled' => 'maybe', 'weight' => 'heavy'], ['enabled', 'weight']],
-            // Blank questions pass validation. Is that intentional?
+            'missing question' => [['enabled' => true, 'weight' => 1], ['question']],
+            'empty question' => [['question' => ''], ['question']],
+            'whitespace-only question' => [['question' => " \n\t "], ['question']],
+            'wrong types' => [
+                ['enabled' => 'maybe', 'question' => 'Why?', 'weight' => 'heavy'],
+                ['enabled', 'weight'],
+            ],
         ];
     }
 
