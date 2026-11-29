@@ -112,23 +112,26 @@ const App = () => {
   };
 
   // Fetch projects and set their vote property to null (no vote cast)
-  useEffect(async () => {
-    let fetchedProjects = await API.getProjects(setErrorMsg);
-    if (fetchedProjects === null) {
-      if (!errorMsg) {
-        setErrorMsg(
-          'Sorry, but there was an error loading the current projects. '
-          + 'Please try again or contact an administrator for assistance.'
-        );
+  useEffect(() => {
+    const fetchProjects = async () => {
+      let fetchedProjects = await API.getProjects(setErrorMsg);
+      if (fetchedProjects === null) {
+        if (!errorMsg) {
+          setErrorMsg(
+            'Sorry, but there was an error loading the current projects. '
+            + 'Please try again or contact an administrator for assistance.'
+          );
+        }
+      } else {
+        fetchedProjects = fetchedProjects.map((project) => {
+          project.vote = null;
+          project.rank = null;
+          return project;
+        });
+        setProjects(fetchedProjects);
       }
-    } else {
-      fetchedProjects = fetchedProjects.map((project) => {
-        project.vote = null;
-        project.rank = null;
-        return project;
-      });
-      setProjects(fetchedProjects);
-    }
+    };
+    fetchProjects();
   }, []);
 
   /* Don't warn about navigating away if

@@ -115,6 +115,8 @@ const Tiptap = () => {
     const editor = useEditor({
         extensions,
         content,
+        // Keeps the toolbar button states and character count current
+        shouldRerenderOnTransaction: true,
         editorProps: {
             transformPastedHTML(html: string) {
                 return stripTags(html);
