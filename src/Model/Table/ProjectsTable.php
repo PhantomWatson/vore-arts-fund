@@ -462,12 +462,12 @@ class ProjectsTable extends Table
 
     /**
      * @param int $projectId
+     * @param array{contain?: array<string>} $options
      * @return Project
-     * @throws RecordNotFoundException
      */
-    public function getNotDeleted($projectId, array $options = []): Project
+    public function getNotDeleted(int $projectId, array $options = []): Project
     {
-        $project = $this->get($projectId, $options);
+        $project = $this->get($projectId, contain: $options['contain'] ?? []);
         if ($project->isDeleted()) {
             throw new RecordNotFoundException('Project not found');
         }
