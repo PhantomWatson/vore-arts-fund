@@ -104,7 +104,11 @@ class UsersController extends AppController
     {
         $captchaResponse = $this->getRequest()->getData('g-recaptcha-response');
 
-        $resp = $recaptcha->verify($captchaResponse, $this->getRequest()->clientIp());
+        // The field can be missing or malformed, but verify() only accepts a string
+        $resp = $recaptcha->verify(
+            is_string($captchaResponse) ? $captchaResponse : '',
+            $this->getRequest()->clientIp(),
+        );
         if ($resp->isSuccess()) {
             return true;
         }

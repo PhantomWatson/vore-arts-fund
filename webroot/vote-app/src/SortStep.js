@@ -1,6 +1,6 @@
 import AlertNoProjects from './AlertNoProjects';
 import ProjectSummary from './ProjectSummary';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { useEffect, useState } from 'react';
 import Button from "react-bootstrap/Button";
 import Alert from "./Alert";
