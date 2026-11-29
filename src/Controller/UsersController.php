@@ -65,7 +65,7 @@ class UsersController extends AppController
      * @param int $id User ID
      * @return void
      */
-    public function view(int $id)
+    public function view($id)
     {
         $user = $this->Users->get($id);
         $this->set(compact('user'));

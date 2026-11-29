@@ -18,11 +18,12 @@ class ImagesController extends ApiController
     /**
      * Endpoint for uploading image files and returning their temporary path (does not create image database records)
      *
+     * @param string $imageTable
      * @return void
      * @throws BadRequestException
      * @throws InternalErrorException
      */
-    public function upload(string $imageTable): void
+    public function upload($imageTable): void
     {
         if (!in_array($imageTable, ImageProcessor::VALID_IMAGE_TABLES)) {
             throw new BadRequestException("Invalid image table: $imageTable");
@@ -64,18 +65,19 @@ class ImagesController extends ApiController
     }
 
     /**
+     * @param string $imageTable
      * @return void
      * @throws ForbiddenException
      * @throws InternalErrorException
      */
-    public function remove(string $imageTable): void
+    public function remove($imageTable): void
     {
         $this->viewBuilder()->setClassName('Json');
         $this->getRequest()->allowMethod('delete');
 
         // Get image
         $filename = $this->getRequest()->getData('filename');
-        $imagesTable = $this->getImagesTable($imageTable);
+        $imagesTable = $this->getImagesTable((string)$imageTable);
         $image = $imagesTable->getByFilename($filename);
 
         if ($image) {
