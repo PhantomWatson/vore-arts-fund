@@ -16,7 +16,8 @@ services:
     volumes:
       - ../logs/mysql:${MYSQL_LOG_DIR}
       - ../database:${MYSQL_DATA_DIR}
-      - ./mysql/my.cnf:/etc/mysql/my.cnf
+      - ./mysql/my.cnf:/etc/mysql/conf.d/vore.cnf:ro
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
     networks:
       public_net:
         ipv4_address: ${MYSQL_IP}
@@ -30,6 +31,7 @@ services:
       - MYSQL_USER=${MYSQL_USER}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - MYSQL_TCP_PORT=3306
+      - MYSQL_TEST_DATABASE=${MYSQL_TEST_DATABASE}
     restart: ${RESTART}
 
   apache:
