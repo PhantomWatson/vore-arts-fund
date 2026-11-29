@@ -3,18 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start": "react-scripts start",
-    "default-build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
     "prod": "cd ../../config/webpack && npm install && cd ../../webroot/image-uploader && npm install && npm run webpack -- --env mode=production",
     "webpack": "webpack"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
   },
   "browserslist": {
     "production": [
@@ -38,7 +28,6 @@
     "cropperjs": "^1.7.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-scripts": "5.0.1",
     "viewerjs": "^1.10.5",
     "web-vitals": "^6.2.3"
   }
