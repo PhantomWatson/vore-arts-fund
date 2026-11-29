@@ -112,7 +112,9 @@ class ProjectsTableTest extends TestCase
                 ['amount_requested' => Project::MAXIMUM_ALLOWED_REQUEST + 1],
                 ['amount_requested'],
             ],
-            // Zero and negative requests pass validation. Should a minimum be enforced?
+            'minimum request' => [['amount_requested' => 1], []],
+            'zero request' => [['amount_requested' => 0], ['amount_requested']],
+            'negative request' => [['amount_requested' => -1], ['amount_requested']],
             'zero terms version' => [['loan_agreement_version' => 0], ['loan_agreement_version']],
             'wrong types' => [
                 ['accept_partial_payout' => 'maybe', 'is_finalized' => 'maybe', 'is_repaid' => 'maybe'],

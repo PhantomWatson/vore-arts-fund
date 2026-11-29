@@ -133,6 +133,7 @@ class ProjectsTable extends Table
             ->integer('amount_requested')
             ->requirePresence('amount_requested', 'create')
             ->notEmptyString('amount_requested')
+            ->greaterThan('amount_requested', 0, 'Please request an amount greater than $0.')
             ->lessThan(
                 'amount_requested',
                 Project::MAXIMUM_ALLOWED_REQUEST + 1,

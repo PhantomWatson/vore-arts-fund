@@ -240,6 +240,7 @@ $getAgreementCheckedValue = function ($key, $data, $project)
                             'type' => 'number',
                             'step' => 1,
                             'max' => $fundingCycle->funding_available,
+                            'min' => 1,
                         ],
                     ) ?>
                     <span class="input-group-text">.00</span>
