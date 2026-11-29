@@ -99,7 +99,7 @@ class QuestionsTable extends Table
     {
         // Prevent deleting questions with answers
         $rules->addDelete(function ($entity, $options) {
-            return $entity->hasAnswers;
+            return !$entity->hasAnswers;
         }, 'cantDeleteQuestionsWithAnswers');
 
         return $rules;
