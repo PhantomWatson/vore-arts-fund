@@ -27,11 +27,11 @@ class TransactionsController extends AdminController
         ],
     ];
 
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->addControllerBreadcrumb();
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

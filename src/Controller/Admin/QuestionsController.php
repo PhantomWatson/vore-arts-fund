@@ -16,10 +16,10 @@ use Cake\Http\Response;
  */
 class QuestionsController extends AdminController
 {
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->addControllerBreadcrumb('Application Questions');
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

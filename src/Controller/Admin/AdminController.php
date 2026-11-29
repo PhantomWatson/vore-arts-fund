@@ -97,19 +97,20 @@ class AdminController extends AppController
      * beforeFilter callback.
      *
      * @param \Cake\Event\EventInterface $event Event.
-     * @return Response|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $user = $this->getAuthUser();
         if (!$user) {
-            return $this->redirect('/login');
+            $event->setResult($this->redirect('/login'));
+            return;
         }
         if (!($user->is_admin ?? false)) {
             throw new ForbiddenException();
         }
         $this->addBreadcrumbAfterHome('Admin', ['controller' => 'Admin', 'action' => 'index']);
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 }

@@ -18,11 +18,11 @@ use Cake\ORM\Query;
 
 class FundingCyclesController extends AdminController
 {
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->addControllerBreadcrumb('Funding Cycles');
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

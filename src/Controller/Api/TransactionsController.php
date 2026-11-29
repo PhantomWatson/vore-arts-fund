@@ -31,9 +31,9 @@ class TransactionsController extends ApiController
      * beforeFilter callback method
      *
      * @param \Cake\Event\EventInterface $event Event object
-     * @return \Cake\Http\Response|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'chargeSucceeded',
@@ -41,7 +41,7 @@ class TransactionsController extends ApiController
         ]);
         $this->viewBuilder()->setClassName('Json');
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

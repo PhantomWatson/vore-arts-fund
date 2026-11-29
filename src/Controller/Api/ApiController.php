@@ -17,9 +17,9 @@ class ApiController extends AppController
      * beforeFilter callback method
      *
      * @param \Cake\Event\EventInterface $event Event object
-     * @return \Cake\Http\Response|void|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $preflightRequestCacheExpiration = 60 * 60;
         $this->response = $this->response->cors($this->request)
@@ -31,6 +31,6 @@ class ApiController extends AppController
             ->maxAge(Configure::read('debug') ? 1 : $preflightRequestCacheExpiration)
             ->build();
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 }

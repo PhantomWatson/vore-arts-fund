@@ -32,14 +32,18 @@ class ProjectsController extends BaseProjectsController
     public function beforeFilter(EventInterface $event): ?Response
     {
         if (!$this->getAuthUser()) {
-            return $this->redirect(\App\Application::LOGIN_URL);
+            $event->setResult($this->redirect(\App\Application::LOGIN_URL));
+
+            return null;
         }
 
         $projectId = $this->request->getParam('id');
         if ($projectId && !$this->isOwnProject($projectId)) {
             $this->Flash->error('Project not found');
             $this->setResponse($this->getResponse()->withStatus(404));
-            return $this->redirect('/');
+            $event->setResult($this->redirect('/'));
+
+            return null;
         }
 
         $this->Projects = $this->fetchTable('Projects');

@@ -54,22 +54,20 @@ class AppController extends Controller
 
     /**
      * @param \Cake\Event\EventInterface $event Event object
-     * @return \Cake\Http\Response|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
 
         $isMaintenanceMode = Configure::read('maintenanceMode');
         $alreadyRedirected = $this->getRequest()->getParam('action') == 'maintenanceMode';
         if ($isMaintenanceMode && !$alreadyRedirected) {
-            return $this->redirect([
+            $event->setResult($this->redirect([
                 'controller' => 'Pages',
                 'action' => 'maintenanceMode',
-            ]);
+            ]));
         }
-
-        return null;
     }
 
     /**
@@ -190,7 +188,7 @@ class AppController extends Controller
         $this->currentBreadcrumb = $title;
     }
 
-    public function beforeRender(EventInterface $event)
+    public function beforeRender(EventInterface $event): void
     {
         parent::beforeRender($event);
         $this->set([

@@ -21,7 +21,7 @@ use Cake\Http\Response;
 class VotesController extends AdminController
 {
 
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->addBreadcrumb(
             'Awarding',
@@ -32,7 +32,7 @@ class VotesController extends AdminController
             ]
         );
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**
