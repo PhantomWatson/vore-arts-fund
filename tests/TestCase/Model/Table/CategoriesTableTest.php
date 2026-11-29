@@ -4,53 +4,74 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Model\Table;
 
 use App\Model\Table\CategoriesTable;
-use Cake\ORM\TableRegistry;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * App\Model\Table\CategoriesTable Test Case
+ *
+ * @uses \App\Model\Table\CategoriesTable
  */
 class CategoriesTableTest extends TestCase
 {
-    /**
-     * Test subject
-     *
-     * @var \App\Model\Table\CategoriesTable
-     */
-    public $Categories;
+    use InsertRowTrait;
+    use ValidationAssertionsTrait;
 
-    /**
-     * Fixtures
-     *
-     * @var array
-     */
     protected array $fixtures = [
         'app.Categories',
-        'app.Projects',
-        'app.Users',
     ];
 
+    private CategoriesTable $Categories;
+
     /**
-     * setUp method
-     *
      * @return void
      */
     public function setUp(): void
     {
         parent::setUp();
-        $config = TableRegistry::getTableLocator()->exists('Categories') ? [] : ['className' => CategoriesTable::class];
-        $this->Categories = TableRegistry::getTableLocator()->get('Categories', $config);
+
+        /** @var \App\Model\Table\CategoriesTable $table */
+        $table = $this->getTableLocator()->get('Categories');
+        $this->Categories = $table;
     }
 
     /**
-     * tearDown method
+     * @return array<string, array{array<string, mixed>, array<string>}>
+     */
+    public static function validationProvider(): array
+    {
+        return [
+            'valid' => [['name' => 'Music'], []],
+            'missing name' => [[], ['name']],
+            'blank name' => [['name' => ''], ['name']],
+            'name too long' => [['name' => str_repeat('a', 201)], ['name']],
+        ];
+    }
+
+    /**
+     * @return void
+     */
+    #[DataProvider('validationProvider')]
+    public function testValidationDefault(array $data, array $expectedFields): void
+    {
+        $this->assertInvalidFields($expectedFields, $this->Categories, $data);
+    }
+
+    /**
+     * Tests that categories are alphabetized, except that "Other" categories come last
      *
      * @return void
      */
-    public function tearDown(): void
+    public function testGetOrdered(): void
     {
-        unset($this->Categories);
+        $this->Categories->deleteAll([]);
+        foreach (['Visual art', 'Other', 'Music', 'Another kind of other', 'Dance'] as $name) {
+            $this->insertRow('Categories', ['name' => $name]);
+        }
 
-        parent::tearDown();
+        $this->assertSame(
+            ['Dance', 'Music', 'Visual art', 'Another kind of other', 'Other'],
+            array_values($this->Categories->getOrdered()),
+        );
     }
 }

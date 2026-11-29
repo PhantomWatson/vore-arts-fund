@@ -4,54 +4,76 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Model\Table;
 
 use App\Model\Table\MessagesTable;
-use Cake\ORM\TableRegistry;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * App\Model\Table\MessagesTable Test Case
+ *
+ * @uses \App\Model\Table\MessagesTable
  */
 class MessagesTableTest extends TestCase
 {
-    /**
-     * Test subject
-     *
-     * @var \App\Model\Table\MessagesTable
-     */
-    public $Messages;
+    use ValidationAssertionsTrait;
 
-    /**
-     * Fixtures
-     *
-     * @var array
-     */
     protected array $fixtures = [
         'app.Categories',
+        'app.FundingCycles',
         'app.Messages',
         'app.Projects',
         'app.Users',
     ];
 
+    private MessagesTable $Messages;
+
     /**
-     * setUp method
-     *
      * @return void
      */
     public function setUp(): void
     {
         parent::setUp();
-        $config = TableRegistry::getTableLocator()->exists('Messages') ? [] : ['className' => MessagesTable::class];
-        $this->Messages = TableRegistry::getTableLocator()->get('Messages', $config);
+
+        /** @var \App\Model\Table\MessagesTable $table */
+        $table = $this->getTableLocator()->get('Messages');
+        $this->Messages = $table;
+    }
+
+    private const array VALID_DATA = [
+        'body' => 'A message',
+        'is_unread' => true,
+    ];
+
+    /**
+     * @return array<string, array{array<string, mixed>, array<string>}>
+     */
+    public static function validationProvider(): array
+    {
+        return [
+            'valid' => [[], []],
+            'blank body' => [['body' => ''], ['body']],
+            'body too long' => [['body' => str_repeat('a', 2001)], ['body']],
+            'non-boolean unread flag' => [['is_unread' => 'maybe'], ['is_unread']],
+        ];
     }
 
     /**
-     * tearDown method
-     *
      * @return void
      */
-    public function tearDown(): void
+    #[DataProvider('validationProvider')]
+    public function testValidationDefault(array $overrides, array $expectedFields): void
     {
-        unset($this->Messages);
+        $this->assertInvalidFields($expectedFields, $this->Messages, $overrides + self::VALID_DATA);
+    }
 
-        parent::tearDown();
+    /**
+     * @return void
+     */
+    public function testBuildRules(): void
+    {
+        $message = $this->Messages->newEmptyEntity();
+        $message->patch(['project_id' => 999, 'user_id' => 999] + self::VALID_DATA, ['guard' => false]);
+
+        $this->assertFalse($this->Messages->save($message));
+        $this->assertSame(['user_id', 'project_id'], array_keys($message->getErrors()));
     }
 }
