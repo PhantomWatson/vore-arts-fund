@@ -257,7 +257,7 @@ class ProjectsTable extends Table
      * @param int $projectId
      * @return Project
      */
-    public function getForViewing($projectId)
+    public function getForViewing(int $projectId)
     {
         return $this->getNotDeleted(
             $projectId,

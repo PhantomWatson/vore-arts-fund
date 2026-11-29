@@ -370,7 +370,7 @@ class ProjectsController extends AppController
      */
     protected function _view()
     {
-        $projectId = $this->request->getParam('id');
+        $projectId = (int)$this->request->getParam('id');
         $exists = $this->Projects->exists([
             'Projects.id' => $projectId,
             'Projects.status_id != ' => Project::STATUS_DELETED,

@@ -73,7 +73,7 @@ class ProjectsController extends AdminController
         $mailListener = new MailListener();
         $this->getEventManager()->on($mailListener);
 
-        $projectId = $this->request->getParam('id');
+        $projectId = (int)$this->request->getParam('id');
         $project = $this->Projects->getForViewing($projectId);
         if (!$project) {
             $this->Flash->error('Project not found');
@@ -143,7 +143,7 @@ class ProjectsController extends AdminController
         $mailListener = new MailListener();
         $this->getEventManager()->on($mailListener);
 
-        $projectId = $this->request->getParam('id');
+        $projectId = (int)$this->request->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId);
         if (!$project) {
             $this->Flash->error('Project not found');
@@ -329,7 +329,7 @@ class ProjectsController extends AdminController
      */
     private function processNewNote(): bool
     {
-        $projectId = $this->request->getParam('id');
+        $projectId = (int)$this->request->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId);
         $noteBody = $this->request->getData('body');
         $type = (int)$this->request->getData('type');

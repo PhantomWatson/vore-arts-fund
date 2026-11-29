@@ -138,7 +138,7 @@ class ProjectsController extends BaseProjectsController
      */
     public function delete()
     {
-        $id = $this->request->getParam('id');
+        $id = (int)$this->request->getParam('id');
         $project = $this->Projects->getNotDeleted($id);
         if ($this->request->is(['delete', 'post']) && $this->Projects->markDeleted($project)) {
             $this->Flash->success('Application has been deleted');
@@ -193,6 +193,8 @@ class ProjectsController extends BaseProjectsController
             return $this->redirectToIndex();
         }
 
+        $projectId = (int)$projectId;
+
         /** @var Project $project */
         $project = $this->Projects->getNotDeleted($projectId);
 
@@ -229,7 +231,7 @@ class ProjectsController extends BaseProjectsController
 
     public function sendMessage(): Response
     {
-        $projectId = $this->request->getParam('id');
+        $projectId = (int)$this->request->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId);
         $noteBody = $this->request->getData('body');
         if (!$noteBody) {

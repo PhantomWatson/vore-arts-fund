@@ -55,7 +55,7 @@ class LoansController extends \App\Controller\AppController
 
     public function view()
     {
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId);
         if (!$project || $project->status_id !== Project::STATUS_AWARDED_AND_DISBURSED) {
             $this->Flash->error('Loan not found');
@@ -103,7 +103,7 @@ class LoansController extends \App\Controller\AppController
 
     public function payment()
     {
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId);
         if (!$project || $project->status_id !== Project::STATUS_AWARDED_AND_DISBURSED) {
             $this->Flash->error('Loan not found');
@@ -127,7 +127,7 @@ class LoansController extends \App\Controller\AppController
     {
         $this->getRequest()->allowMethod('post');
 
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId);
         if (!$project || $project->status_id !== Project::STATUS_AWARDED_AND_DISBURSED) {
             $this->Flash->error('Loan not found');
@@ -186,7 +186,7 @@ class LoansController extends \App\Controller\AppController
 
     public function loanAgreement()
     {
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId, ['contain' => 'Users']);
 
         $this->title('Loan Agreement');
@@ -203,7 +203,7 @@ class LoansController extends \App\Controller\AppController
 
     public function viewLoanAgreement()
     {
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId, ['contain' => 'Users']);
         $this->title('Loan Agreement');
         $this->addBreadcrumb($project->title, []);
@@ -257,7 +257,7 @@ class LoansController extends \App\Controller\AppController
      */
     public function signLoanAgreement()
     {
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId, ['contain' => 'Users']);
 
         if ($project->loan_agreement_date) {
@@ -310,7 +310,7 @@ class LoansController extends \App\Controller\AppController
 
     public function verifyCheckDetails()
     {
-        $projectId = $this->getRequest()->getParam('id');
+        $projectId = (int)$this->getRequest()->getParam('id');
         $project = $this->Projects->getNotDeleted($projectId, ['contain' => 'Users']);
 
         if (!$project->isAgreeable()) {

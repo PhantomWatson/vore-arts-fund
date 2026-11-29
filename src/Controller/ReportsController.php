@@ -79,7 +79,7 @@ class ReportsController extends AppController
      */
     public function project(): void
     {
-        $projectId = $this->request->getParam('id');
+        $projectId = (int)$this->request->getParam('id');
         $referredFromMyProjects = (bool)$this->getRequest()->getQuery('myProjects');
         $reports = $this->Reports
             ->find()

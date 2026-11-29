@@ -110,6 +110,7 @@ class ReportsController extends AppController
             return;
         }
 
+        $projectId = (int)$projectId;
         $projectsTable = TableRegistry::getTableLocator()->get('Projects');
         $project = $projectsTable->getNotDeleted($projectId);
         if (!$this->isOwnProject($projectId)) {
