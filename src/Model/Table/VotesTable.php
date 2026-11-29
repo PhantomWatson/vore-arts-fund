@@ -76,7 +76,9 @@ class VotesTable extends Table
         $validator
             ->decimal('weight')
             ->requirePresence('weight', 'create')
-            ->notEmptyString('weight');
+            ->notEmptyString('weight')
+            ->greaterThan('weight', 0)
+            ->lessThanOrEqual('weight', 1);
 
         return $validator;
     }

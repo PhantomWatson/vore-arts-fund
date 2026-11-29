@@ -47,7 +47,11 @@ class VotesTableTest extends TestCase
             'valid' => [['weight' => 0.5], []],
             'missing weight' => [[], ['weight']],
             'non-numeric weight' => [['weight' => 'heavy'], ['weight']],
-            // The range of the weight isn't validated. Should it be limited to between zero and one?
+            'maximum weight' => [['weight' => 1], []],
+            'smallest stored weight' => [['weight' => 0.001], []],
+            'zero weight' => [['weight' => 0], ['weight']],
+            'negative weight' => [['weight' => -0.5], ['weight']],
+            'weight over the maximum' => [['weight' => 1.001], ['weight']],
         ];
     }
 
