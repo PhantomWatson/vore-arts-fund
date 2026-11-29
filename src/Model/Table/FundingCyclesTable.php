@@ -6,7 +6,6 @@ namespace App\Model\Table;
 use App\Model\Entity\FundingCycle;
 use Cake\Core\Configure;
 use Cake\Database\Expression\QueryExpression;
-use Cake\I18n\FrozenTime;
 use Cake\ORM\Query;
 use Cake\ORM\ResultSet;
 use Cake\ORM\RulesChecker;
@@ -40,6 +39,7 @@ class FundingCyclesTable extends Table
     const GROUP_PAST = 'Past';
     const GROUP_APPLYING = 'Taking applications';
     const GROUP_UPCOMING = 'Upcoming';
+    const GROUP_AWAITING_VOTING = 'Awaiting voting';
 
     /**
      * Initialize method
@@ -392,14 +392,17 @@ class FundingCyclesTable extends Table
                 $group = self::GROUP_PAST;
             } elseif ($fundingCycle->isCurrentlyApplying()) {
                 $group = self::GROUP_APPLYING;
-            } else {
+            } elseif ($fundingCycle->awaitingApplicationPeriod()) {
                 $group = self::GROUP_UPCOMING;
+            } else {
+                $group = self::GROUP_AWAITING_VOTING;
             }
             $groupedCycles[$group][] = $fundingCycle;
         }
         return [
             self::GROUP_UPCOMING => $groupedCycles[self::GROUP_UPCOMING] ?? null,
             self::GROUP_APPLYING => $groupedCycles[self::GROUP_APPLYING] ?? null,
+            self::GROUP_AWAITING_VOTING => $groupedCycles[self::GROUP_AWAITING_VOTING] ?? null,
             self::GROUP_VOTING => $groupedCycles[self::GROUP_VOTING] ?? null,
             self::GROUP_PAST => $groupedCycles[self::GROUP_PAST] ?? null,
         ];

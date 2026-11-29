@@ -320,11 +320,8 @@ class FundingCyclesTableTest extends TestCase
         $this->assertSame([$this->cycleIds['applying']], $ids[FundingCyclesTable::GROUP_APPLYING]);
         $this->assertSame([$this->cycleIds['voting']], $ids[FundingCyclesTable::GROUP_VOTING]);
         $this->assertSame([$this->cycleIds['past']], $ids[FundingCyclesTable::GROUP_PAST]);
-        // Cycles between their application and voting periods are also considered upcoming. Is that intentional?
-        $this->assertEqualsCanonicalizing(
-            [$this->cycleIds['upcoming'], $this->cycleIds['before voting']],
-            $ids[FundingCyclesTable::GROUP_UPCOMING],
-        );
+        $this->assertSame([$this->cycleIds['upcoming']], $ids[FundingCyclesTable::GROUP_UPCOMING]);
+        $this->assertSame([$this->cycleIds['before voting']], $ids[FundingCyclesTable::GROUP_AWAITING_VOTING]);
     }
 
     /**
@@ -338,6 +335,7 @@ class FundingCyclesTableTest extends TestCase
             [
                 FundingCyclesTable::GROUP_UPCOMING => null,
                 FundingCyclesTable::GROUP_APPLYING => null,
+                FundingCyclesTable::GROUP_AWAITING_VOTING => null,
                 FundingCyclesTable::GROUP_VOTING => null,
                 FundingCyclesTable::GROUP_PAST => null,
             ],
