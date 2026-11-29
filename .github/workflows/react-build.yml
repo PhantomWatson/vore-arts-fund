@@ -49,7 +49,7 @@ jobs:
           cache-dependency-path: |
             config/webpack/package-lock.json
             webroot/${{ matrix.app }}/package-lock.json
-          node-version: 24
+          node-version: 22
 
       - name: Install shared webpack dependencies
         if: ${{ matrix.shared-webpack }}
