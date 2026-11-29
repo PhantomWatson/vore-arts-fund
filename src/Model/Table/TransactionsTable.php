@@ -477,7 +477,7 @@ class TransactionsTable extends Table
                         ->where(['Projects.status_id' => Project::STATUS_AWARDED_AND_DISBURSED]);
                 },
             ])
-            ->orderAsc('FundingCycles.vote_end')
+            ->orderByAsc('FundingCycles.vote_end')
             ->all();
 
         $bars = [];
