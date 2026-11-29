@@ -1,0 +1,65 @@
+name: PHP tests
+
+# No path filters are used, so that this check can safely be made required in branch protection rules
+on:
+  pull_request:
+  push:
+    branches:
+      - development
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  phpunit:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    env:
+      TESTING_DATABASE_HOST: 127.0.0.1
+      TESTING_DATABASE_NAME: vore_test
+      # Not a secret: This database only exists for the duration of this job
+      TESTING_DATABASE_PASSWORD: test-password
+      TESTING_DATABASE_PORT: 3306
+      TESTING_DATABASE_USERNAME: vore_test_user
+    services:
+      mysql:
+        # Matches docker/mysql/Dockerfile
+        image: mysql:5.7
+        env:
+          MYSQL_DATABASE: vore_test
+          MYSQL_PASSWORD: test-password
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+          MYSQL_USER: vore_test_user
+        ports:
+          - 3306:3306
+        # Connect over TCP, which isn't available until the database and user have been created
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --protocol=tcp --silent"
+          --health-interval=5s
+          --health-retries=20
+          --health-timeout=5s
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          coverage: none
+          extensions: curl, gd, intl, mbstring, pdo_mysql, sodium, zip
+          php-version: '8.5'
+
+      # Also creates config/app_local.php from config/app_local.template.php
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # TODO: Remove --do-not-fail-on-phpunit-warning once every test class has at least one test
+      - name: Run tests
+        run: vendor/bin/phpunit --do-not-fail-on-phpunit-warning
