@@ -24,7 +24,7 @@ class ReportsController extends AppController
      * @param EventInterface $event
      * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'index',
@@ -32,7 +32,7 @@ class ReportsController extends AppController
             'view',
         ]);
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

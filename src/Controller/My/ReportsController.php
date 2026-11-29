@@ -22,14 +22,14 @@ class ReportsController extends AppController
 
     /**
      * @param EventInterface $event
-     * @return Response|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         if (!$this->getAuthUser()) {
             $event->setResult($this->redirect(\App\Application::LOGIN_URL));
 
-            return null;
+            return;
         }
 
         $projectId = $this->request->getParam('id');
@@ -38,12 +38,12 @@ class ReportsController extends AppController
             $this->setResponse($this->getResponse()->withStatus(404));
             $event->setResult($this->redirect('/'));
 
-            return null;
+            return;
         }
 
         $this->addControllerBreadcrumb('My Reports');
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

@@ -27,14 +27,14 @@ class ProjectsController extends BaseProjectsController
 
     /**
      * @param EventInterface $event
-     * @return Response|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         if (!$this->getAuthUser()) {
             $event->setResult($this->redirect(\App\Application::LOGIN_URL));
 
-            return null;
+            return;
         }
 
         $projectId = $this->request->getParam('id');
@@ -43,14 +43,14 @@ class ProjectsController extends BaseProjectsController
             $this->setResponse($this->getResponse()->withStatus(404));
             $event->setResult($this->redirect('/'));
 
-            return null;
+            return;
         }
 
         $this->Projects = $this->fetchTable('Projects');
 
         $this->addControllerBreadcrumb('My Projects');
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

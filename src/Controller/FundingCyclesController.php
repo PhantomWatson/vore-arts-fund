@@ -16,7 +16,7 @@ use Cake\ORM\Query;
  */
 class FundingCyclesController extends AppController
 {
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'index',
@@ -24,7 +24,7 @@ class FundingCyclesController extends AppController
         ]);
         $this->addControllerBreadcrumb('Funding Cycles');
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

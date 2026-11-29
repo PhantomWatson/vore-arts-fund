@@ -36,7 +36,7 @@ class UsersController extends AppController
      * @param \Cake\Event\EventInterface $event Event object
      * @return \Cake\Http\Response|null
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'forgotPassword',
@@ -46,7 +46,7 @@ class UsersController extends AppController
             'resetPasswordToken',
         ]);
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

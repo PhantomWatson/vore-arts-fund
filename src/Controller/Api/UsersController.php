@@ -12,16 +12,16 @@ class UsersController extends ApiController
 {
     /**
      * @param \Cake\Event\EventInterface $event Event object
-     * @return \Cake\Http\Response|null
+     * @return void
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'hasSession',
             'login',
         ]);
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
     public function hasSession()
     {

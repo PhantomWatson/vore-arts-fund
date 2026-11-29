@@ -15,7 +15,7 @@ use Cake\Http\Response;
  */
 class ArticlesController extends AppController
 {
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'index',
@@ -30,7 +30,7 @@ class ArticlesController extends AppController
             ]
         );
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

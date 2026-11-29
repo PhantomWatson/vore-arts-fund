@@ -11,7 +11,7 @@ use Cake\Http\Response;
  */
 class MailingListController extends AppController
 {
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated([
             'index',
@@ -20,7 +20,7 @@ class MailingListController extends AppController
         ]);
         $this->addControllerBreadcrumb('Mailing List');
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

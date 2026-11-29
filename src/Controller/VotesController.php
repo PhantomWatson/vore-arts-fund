@@ -23,11 +23,11 @@ class VotesController extends AppController
      * @param EventInterface $event
      * @return Response|null
      */
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->Authentication->allowUnauthenticated(['index', 'view']);
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**

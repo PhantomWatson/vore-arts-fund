@@ -34,7 +34,7 @@ class ProjectsController extends AppController
     private CategoriesTable $Categories;
     private ProjectImagesTable $ProjectImages;
 
-    public function beforeFilter(EventInterface $event): ?Response
+    public function beforeFilter(EventInterface $event): void
     {
         $this->FundingCycles = $this->fetchTable('FundingCycles');
         $this->Categories = $this->fetchTable('Categories');
@@ -46,7 +46,7 @@ class ProjectsController extends AppController
             'view',
         ]);
 
-        return parent::beforeFilter($event);
+        parent::beforeFilter($event);
     }
 
     /**
