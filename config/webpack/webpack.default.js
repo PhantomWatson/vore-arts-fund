@@ -22,7 +22,7 @@ module.exports = function (env, paths) {
         rules: [
           {
             test: /\.js$/,
-            use: ["babel-loader"],
+            use: [{ loader: "babel-loader", options: { envName: mode } }],
             exclude: paths.nodeModulesPath,
           },
           // Images: Copy image files to build folder
