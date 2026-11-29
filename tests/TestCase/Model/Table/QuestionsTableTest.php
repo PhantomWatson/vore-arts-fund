@@ -10,9 +10,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * App\Model\Table\QuestionsTable Test Case
  *
- * Not covered: the delete rule in buildRules(). It\x27s meant to prevent deleting questions that have answers, but it
- * appears to do the opposite: it only permits deletion of questions that have answers.
- *
  * @uses \App\Model\Table\QuestionsTable
  */
 class QuestionsTableTest extends TestCase

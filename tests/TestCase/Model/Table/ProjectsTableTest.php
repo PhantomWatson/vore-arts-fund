@@ -19,9 +19,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * App\Model\Table\ProjectsTable Test Case
  *
- * Not covered: findPublic(). It filters on a `status` column, but the column is named `status_id`. Nothing appears to use
- * this finder.
- *
  * @uses \App\Model\Table\ProjectsTable
  */
 class ProjectsTableTest extends TestCase
