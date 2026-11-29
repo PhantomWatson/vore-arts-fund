@@ -690,7 +690,7 @@ class ProjectsTable extends Table
         $threshold = '-11 months';
 
         return $query
-            ->find('withoutRecentReports', ['threshold' => $threshold])
+            ->find('withoutRecentReports', threshold: $threshold)
             ->where(['Projects.loan_awarded_date <' => new Date($threshold)]);
     }
 
