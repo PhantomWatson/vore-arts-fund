@@ -37,7 +37,6 @@ class ReportsController extends AppController
             $projectId = $this->request->getParam('id');
             if ($projectId && !$this->isOwnProject($projectId)) {
                 $this->Flash->error('Project not found');
-                $this->setResponse($this->getResponse()->withStatus(404));
                 $event->setResult($this->redirect('/'));
 
                 return;
@@ -118,7 +117,6 @@ class ReportsController extends AppController
         $project = $projectsTable->getNotDeleted($projectId);
         if (!$this->isOwnProject($projectId)) {
             $this->Flash->error('Project not found');
-            $this->setResponse($this->getResponse()->withStatus(404));
             return $this->redirect($this->getRequest()->referer() ?? '/');
         }
         if ($project->is_finalized) {
@@ -190,7 +188,6 @@ class ReportsController extends AppController
 
         if ($report->project->isDeleted()) {
             $this->Flash->error('Project not found');
-            $this->setResponse($this->getResponse()->withStatus(404));
             return $this->redirect('/');
         }
 

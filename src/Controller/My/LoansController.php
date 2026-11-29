@@ -40,7 +40,6 @@ class LoansController extends \App\Controller\AppController
         $projectId = $this->request->getParam('id');
         if ($projectId && !$this->isOwnProject($projectId)) {
             $this->Flash->error('Loan not found');
-            $this->setResponse($this->getResponse()->withStatus(404));
             $event->setResult($this->redirect('/'));
 
             return;
@@ -315,7 +314,6 @@ class LoansController extends \App\Controller\AppController
 
         if (!$project->isAgreeable()) {
             $this->Flash->error('A loan agreement cannot be signed for this project at this time.');
-            $this->setResponse($this->getResponse()->withStatus(404));
             return $this->redirect([
                 'prefix' => 'My',
                 'controller' => 'Loans',
