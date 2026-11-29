@@ -35,9 +35,8 @@
   },
   "dependencies": {
     "@testing-library/react": "^16.3.3",
-    "cropperjs": "^2.3.1",
+    "cropperjs": "^1.7.0",
     "react": "^19.3.1",
-    "react-beautiful-dnd": "^13.1.0",
     "react-dom": "^19.3.1",
     "react-scripts": "5.0.1",
     "viewerjs": "^1.10.5",
