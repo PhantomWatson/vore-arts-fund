@@ -32,13 +32,16 @@ class ReportsController extends AppController
             return;
         }
 
-        $projectId = $this->request->getParam('id');
-        if ($projectId && !$this->isOwnProject($projectId)) {
-            $this->Flash->error('Project not found');
-            $this->setResponse($this->getResponse()->withStatus(404));
-            $event->setResult($this->redirect('/'));
+        $isProjectScopedAction = in_array($this->request->getParam('action'), ['project', 'submit']);
+        if ($isProjectScopedAction) {
+            $projectId = $this->request->getParam('id');
+            if ($projectId && !$this->isOwnProject($projectId)) {
+                $this->Flash->error('Project not found');
+                $this->setResponse($this->getResponse()->withStatus(404));
+                $event->setResult($this->redirect('/'));
 
-            return;
+                return;
+            }
         }
 
         $this->addControllerBreadcrumb('My Reports');
@@ -238,9 +241,9 @@ class ReportsController extends AppController
      */
     public function delete()
     {
-        $id = $this->request->getParam('id');
+        $reportId = $this->request->getParam('id');
         $this->request->allowMethod(['post', 'delete']);
-        $report = $this->Reports->get($id);
+        $report = $this->Reports->get($reportId);
 
         if (!$this->isOwnProject($report->project_id)) {
             $this->Flash->error('Sorry, but you are not authorized to access that project.');
