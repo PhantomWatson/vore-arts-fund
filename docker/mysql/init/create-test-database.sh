@@ -1,7 +1,7 @@
 #!/bin/bash
 # Creates the database used by automated tests and grants the application's database user access to it.
 #
-# The MySQL image runs this automatically, but only when initializing an empty data directory, so build.sh also runs it
+# The MariaDB image runs this automatically, but only when initializing an empty data directory, so build.sh also runs it
 # to cover existing installations. It's safe to run repeatedly.
 set -euo pipefail
 
@@ -19,7 +19,7 @@ fi
 grant_database="${MYSQL_TEST_DATABASE//_/\\_}"
 
 # The password is passed through the environment to keep it out of the process list
-MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mysql --user=root <<SQL
+MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mariadb --user=root <<SQL
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_TEST_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 GRANT ALL PRIVILEGES ON \`${grant_database}\`.* TO '${MYSQL_USER}'@'%';
 SQL

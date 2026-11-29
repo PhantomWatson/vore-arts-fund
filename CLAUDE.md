@@ -81,7 +81,7 @@ Uses a queue-based email system (`PhantomWatson/cakephp-email-queue` plugin). Em
 
 Copy `config/.env.default` to `config/.env` and fill in credentials. Testing requires separate `TESTING_DATABASE_*` variables.
 
-Docker environment is configured in `docker/.env` (MySQL on port 9906, MailHog on port 8126, PHPMyAdmin available).
+Docker environment is configured in `docker/.env` (MariaDB on port 9906, MailHog on port 8126, PHPMyAdmin available).
 
 ## Deployment
 
