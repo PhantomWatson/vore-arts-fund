@@ -1,4 +1,3 @@
-import 'cropperjs/dist/cropper.css';
 import './ImageEditor.css';
 import Cropper from 'cropperjs';
 import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
@@ -23,33 +22,88 @@ const KEY_DIRECTIONS = {
   ArrowUp: [0, -1],
 };
 
+// Cropper v2 is built from custom elements. The image is only rotatable (not movable or zoomable), and the selection is
+// resizable and movable. The crosshair is omitted because the selection is usually large.
+const CROPPER_TEMPLATE = '<cropper-canvas background>'
+  + '<cropper-image rotatable></cropper-image>'
+  + '<cropper-shade hidden></cropper-shade>'
+  + '<cropper-selection movable resizable>'
+  + '<cropper-grid role="grid" bordered covered></cropper-grid>'
+  + '<cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)"></cropper-handle>'
+  + '<cropper-handle action="n-resize"></cropper-handle>'
+  + '<cropper-handle action="e-resize"></cropper-handle>'
+  + '<cropper-handle action="s-resize"></cropper-handle>'
+  + '<cropper-handle action="w-resize"></cropper-handle>'
+  + '<cropper-handle action="ne-resize"></cropper-handle>'
+  + '<cropper-handle action="nw-resize"></cropper-handle>'
+  + '<cropper-handle action="se-resize"></cropper-handle>'
+  + '<cropper-handle action="sw-resize"></cropper-handle>'
+  + '</cropper-selection>'
+  + '</cropper-canvas>';
+
+/**
+ * Returns the bounds of the (possibly rotated) image, relative to the canvas element
+ */
+const getImageRect = (cropper) => {
+  const canvasRect = cropper.getCropperCanvas().getBoundingClientRect();
+  const imageRect = cropper.getCropperImage().getBoundingClientRect();
+  return {
+    height: imageRect.height,
+    width: imageRect.width,
+    x: imageRect.x - canvasRect.x,
+    y: imageRect.y - canvasRect.y,
+  };
+};
+
+/**
+ * Scales and centers the whole image within the canvas
+ *
+ * Scaling and translating are normally disabled so that users can only rotate the image
+ */
+const fitImage = (cropper) => {
+  const image = cropper.getCropperImage();
+  image.scalable = true;
+  image.translatable = true;
+  image.$center('contain');
+  image.scalable = false;
+  image.translatable = false;
+};
+
 /**
  * Renders the edited image into a new file
  *
  * The server chooses an image decoder based on the file extension, so the extension must come from the format that the
  * browser actually produced, which can differ from the requested format (e.g. Safari can't encode WEBP).
  */
-const exportFile = (cropper, file) => new Promise((resolve, reject) => {
-  const canvas = cropper.getCroppedCanvas({
-    imageSmoothingQuality: 'high',
-    maxHeight: MAX_OUTPUT_DIMENSION,
-    maxWidth: MAX_OUTPUT_DIMENSION,
+const exportFile = async (cropper, file) => {
+  const selection = cropper.getCropperSelection();
+  const [a, b] = cropper.getCropperImage().$getTransform();
+
+  // The selection is measured in on-screen pixels, so convert to the image's original resolution,
+  // limited to the maximum size
+  const displayScale = Math.hypot(a, b) || 1;
+  const outputScale = Math.min(1, MAX_OUTPUT_DIMENSION / Math.max(selection.width, selection.height) * displayScale)
+    / displayScale;
+  const canvas = await selection.$toCanvas({
+    height: Math.max(1, Math.round(selection.height * outputScale)),
+    width: Math.max(1, Math.round(selection.width * outputScale)),
   });
   if (!canvas) {
-    reject(new Error('There was a problem editing that image. Please try again.'));
-    return;
+    throw new Error('There was a problem editing that image. Please try again.');
   }
 
   const type = OUTPUT_EXTENSIONS[file.type] ? file.type : 'image/png';
-  canvas.toBlob((blob) => {
-    if (!blob) {
-      reject(new Error('There was a problem editing that image. Please try again.'));
-      return;
-    }
-    const name = `${file.name.replace(/\.[^.]*$/, '')}.${OUTPUT_EXTENSIONS[blob.type]}`;
-    resolve(new File([blob], name, {type: blob.type}));
-  }, type, OUTPUT_QUALITY);
-});
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('There was a problem editing that image. Please try again.'));
+        return;
+      }
+      const name = `${file.name.replace(/\.[^.]*$/, '')}.${OUTPUT_EXTENSIONS[blob.type]}`;
+      resolve(new File([blob], name, {type: blob.type}));
+    }, type, OUTPUT_QUALITY);
+  });
+};
 
 /**
  * Modal dialog for cropping and rotating an image
@@ -68,6 +122,7 @@ function ImageEditor({applyLabel, file, onApply, onCancel, onError}) {
   const cropperRef = useRef(null);
   const dialogRef = useRef(null);
   const imageRef = useRef(null);
+  const stageRef = useRef(null);
   const id = useId();
   const headingId = `${id}-heading`;
   const instructionsId = `${id}-instructions`;
@@ -96,20 +151,48 @@ function ImageEditor({applyLabel, file, onApply, onCancel, onError}) {
     }
   }, []);
 
-  const handleImageLoad = () => {
+  const selectWholeImage = (cropper) => {
+    const {height, width, x, y} = getImageRect(cropper);
+    cropper.getCropperSelection().$change(x, y, width, height);
+  };
+
+  const handleImageLoad = async () => {
     if (cropperRef.current) {
       return;
     }
 
-    cropperRef.current = new Cropper(imageRef.current, {
-      autoCropArea: 1,
-      movable: false,
-      ready: () => {
-        setIsReady(true);
-      },
-      viewMode: 1,
-      zoomable: false,
+    const cropper = new Cropper(imageRef.current, {container: stageRef.current, template: CROPPER_TEMPLATE});
+    cropperRef.current = cropper;
+
+    // Keep the selection within the image
+    cropper.getCropperSelection().addEventListener('change', (event) => {
+      const {height, width, x, y} = getImageRect(cropper);
+      const selection = event.detail;
+      const tolerance = 1;
+      if (
+        selection.x < x - tolerance
+        || selection.y < y - tolerance
+        || selection.x + selection.width > x + width + tolerance
+        || selection.y + selection.height > y + height + tolerance
+      ) {
+        event.preventDefault();
+      }
     });
+
+    try {
+      await cropper.getCropperImage().$ready();
+    } catch {
+      return;
+    }
+
+    // Wait for the image to be laid out
+    await new Promise(requestAnimationFrame);
+    if (cropperRef.current !== cropper) {
+      return;
+    }
+    fitImage(cropper);
+    selectWholeImage(cropper);
+    setIsReady(true);
   };
 
   const handleImageError = () => {
@@ -122,47 +205,50 @@ function ImageEditor({applyLabel, file, onApply, onCancel, onError}) {
    */
   const handleRotate = (degrees) => {
     const cropper = cropperRef.current;
-    const oldCanvas = cropper.getCanvasData();
-    const oldCropBox = cropper.getCropBoxData();
-    const relativeLeft = (oldCropBox.left - oldCanvas.left) / oldCanvas.width;
-    const relativeTop = (oldCropBox.top - oldCanvas.top) / oldCanvas.height;
-    const relativeWidth = oldCropBox.width / oldCanvas.width;
-    const relativeHeight = oldCropBox.height / oldCanvas.height;
+    const selection = cropper.getCropperSelection();
+    const oldImage = getImageRect(cropper);
+    const relativeLeft = (selection.x - oldImage.x) / oldImage.width;
+    const relativeTop = (selection.y - oldImage.y) / oldImage.height;
+    const relativeWidth = selection.width / oldImage.width;
+    const relativeHeight = selection.height / oldImage.height;
 
-    cropper.rotate(degrees);
+    // Collapse the selection so that it doesn't conflict with the image while it's being moved
+    selection.$clear();
+    cropper.getCropperImage().$rotate(`${degrees}deg`);
+    fitImage(cropper);
 
-    // Cropper won't let the image be smaller than the crop box or moved off of it, so collapse the box into the center
-    const container = cropper.getContainerData();
-    cropper.setCropBoxData({height: 0, left: container.width / 2, top: container.height / 2, width: 0});
+    const {height, width, x, y} = getImageRect(cropper);
+    selection.$change(
+      x + width * (degrees > 0 ? 1 - relativeTop - relativeHeight : relativeTop),
+      y + height * (degrees > 0 ? relativeLeft : 1 - relativeLeft - relativeWidth),
+      relativeHeight * width,
+      relativeWidth * height,
+    );
+  };
 
-    const {naturalHeight, naturalWidth} = cropper.getCanvasData();
-    const width = Math.min(container.width, container.height * naturalWidth / naturalHeight);
-    const height = width * naturalHeight / naturalWidth;
-    const left = (container.width - width) / 2;
-    const top = (container.height - height) / 2;
-    cropper.setCanvasData({left, top, width});
-
-    cropper.setCropBoxData({
-      height: relativeWidth * height,
-      left: left + width * (degrees > 0 ? 1 - relativeTop - relativeHeight : relativeTop),
-      top: top + height * (degrees > 0 ? relativeLeft : 1 - relativeLeft - relativeWidth),
-      width: relativeHeight * width,
-    });
+  const handleReset = () => {
+    const cropper = cropperRef.current;
+    cropper.getCropperSelection().$clear();
+    cropper.getCropperImage().$resetTransform();
+    fitImage(cropper);
+    selectWholeImage(cropper);
   };
 
   const handleStageKeyDown = (event) => {
     const direction = KEY_DIRECTIONS[event.key];
     const cropper = cropperRef.current;
-    if (!direction || !cropper) {
+    if (!direction || !cropper || !isReady) {
       return;
     }
 
     event.preventDefault();
     const [deltaX, deltaY] = direction.map((value) => value * KEYBOARD_STEP);
-    const cropBox = cropper.getCropBoxData();
-    cropper.setCropBoxData(event.shiftKey
-      ? {height: cropBox.height + deltaY, width: cropBox.width + deltaX}
-      : {left: cropBox.left + deltaX, top: cropBox.top + deltaY});
+    const selection = cropper.getCropperSelection();
+    if (event.shiftKey) {
+      selection.$change(selection.x, selection.y, selection.width + deltaX, selection.height + deltaY);
+    } else {
+      selection.$move(deltaX, deltaY);
+    }
   };
 
   const handleApply = async () => {
@@ -196,6 +282,7 @@ function ImageEditor({applyLabel, file, onApply, onCancel, onError}) {
         aria-label="Crop area"
         className="image-editor__stage"
         onKeyDown={handleStageKeyDown}
+        ref={stageRef}
         role="group"
         tabIndex={0}
       >
@@ -211,7 +298,7 @@ function ImageEditor({applyLabel, file, onApply, onCancel, onError}) {
           <button className="btn btn-secondary" disabled={isDisabled} onClick={() => handleRotate(90)} type="button">
             <i aria-hidden="true" className="fa-solid fa-rotate-right"></i> Rotate right
           </button>
-          <button className="btn btn-secondary" disabled={isDisabled} onClick={() => cropperRef.current.reset()} type="button">
+          <button className="btn btn-secondary" disabled={isDisabled} onClick={handleReset} type="button">
             Reset
           </button>
         </div>

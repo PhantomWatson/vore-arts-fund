@@ -29,7 +29,7 @@
     "webpack-cli": "^7.3.1"
   },
   "dependencies": {
-    "cropperjs": "^1.7.0",
+    "cropperjs": "^2.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "viewerjs": "^1.10.5",

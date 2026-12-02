@@ -33,9 +33,13 @@
   outline-offset: 2px;
 }
 
+.image-editor__stage cropper-canvas {
+  height: 100%;
+}
+
+/* The original image is only used as the source for the cropper, which renders its own copy */
 .image-editor__stage img {
-  display: block;
-  max-width: 100%;
+  display: none;
 }
 
 .image-editor__toolbar {
