@@ -73,10 +73,18 @@
                         <li>
                             <a href="https://muncieevents.com/tag/2244-vore-arts-fund">
                                 <i class="icon-me-logo" title="Muncie Events"></i>
-                                <span class="handle">Muncie Events</span>
+                                <span class="handle">VAF on Muncie Events</span>
                             </a>
                         </li>
                     </ul>
+                </div>
+            </section>
+            <section class="card">
+                <div class="card-body">
+                    <h1 class="card-title">
+                        Muncie Events
+                    </h1>
+                    <iframe style="height: 400px; width: 100%; border: 0" src="https://muncieevents.com/widgets/feed?textColorLink=%231a5b11"></iframe>
                 </div>
             </section>
         </div>
