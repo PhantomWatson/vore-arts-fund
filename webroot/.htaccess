@@ -1,11 +1,19 @@
 # Redirect www to non-www (required for HostHeaderMiddleware to work)
 RewriteEngine On
 RewriteBase /
-RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
-RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    RewriteCond %{HTTP_HOST} ^voreartsfund\.org\.phantomwatson\.com$ [OR]
+    RewriteCond %{HTTP_HOST} ^www\.voreartsfund\.org\.phantomwatson\.com$
+    RewriteRule ^(.*)$ "https\:\/\/voreartsfund\.org\/$1" [R=301,L]
+
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-SSL} !on
+    RewriteCond %{HTTP_HOST} ^www\.voreartsfund\.org$
+    RewriteRule ^/?$ "https\:\/\/voreartsfund\.org\/" [R=301,L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
