@@ -50,7 +50,7 @@ $moreCount = $outstandingLoanCount - $recentOutstandingLoans->count();
                                     [
                                         'prefix' => 'Admin',
                                         'controller' => 'Projects',
-                                        'action' => 'view',
+                                        'action' => 'review',
                                         $project->id,
                                     ]
                                 ) ?>
