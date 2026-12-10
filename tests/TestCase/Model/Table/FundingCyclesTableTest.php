@@ -193,18 +193,22 @@ class FundingCyclesTableTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, array<string>}>
+     * @return array<string, array{string, array<string>, array<string>}>
      */
     public static function finderProvider(): array
     {
+        // Each case has the finder, the phases expected to be returned, and the phases whose cycles are finalized
         return [
-            'current' => ['current', ['applying']],
-            'currentApplying' => ['currentApplying', ['applying']],
-            'future' => ['future', ['upcoming']],
-            'past' => ['past', ['before voting', 'voting', 'past']],
-            'currentAndFuture' => ['currentAndFuture', ['upcoming', 'applying', 'before voting', 'voting']],
-            'currentVoting' => ['currentVoting', ['voting']],
-            'needsAwarding' => ['needsAwarding', ['past']],
+            'current' => ['current', ['applying', 'before voting', 'voting', 'past'], []],
+            'current excludes finalized cycles' => ['current', ['applying', 'before voting', 'voting'], ['past']],
+            'currentApplying' => ['currentApplying', ['applying'], []],
+            'future' => ['future', ['upcoming'], []],
+            'past with nothing finalized' => ['past', [], []],
+            'past' => ['past', ['past'], ['past']],
+            'past includes any finalized cycle' => ['past', ['voting', 'past'], ['voting', 'past']],
+            'currentAndFuture' => ['currentAndFuture', ['upcoming', 'applying', 'before voting', 'voting'], []],
+            'currentVoting' => ['currentVoting', ['voting'], []],
+            'needsAwarding' => ['needsAwarding', ['past'], []],
         ];
     }
 
@@ -212,9 +216,13 @@ class FundingCyclesTableTest extends TestCase
      * @return void
      */
     #[DataProvider('finderProvider')]
-    public function testFinders(string $finder, array $expectedPhases): void
+    public function testFinders(string $finder, array $expectedPhases, array $finalizedPhases): void
     {
         $this->insertCyclesInEachPhase();
+        $finalizedIds = array_map(fn(string $phase) => $this->cycleIds[$phase], $finalizedPhases);
+        if ($finalizedIds) {
+            $this->FundingCycles->updateAll(['is_finalized' => true], ['id IN' => $finalizedIds]);
+        }
 
         $ids = $this->FundingCycles->find($finder)->all()->extract('id')->toList();
 
