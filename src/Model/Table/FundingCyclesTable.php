@@ -7,6 +7,7 @@ use App\Model\Entity\FundingCycle;
 use Cake\Core\Configure;
 use Cake\Database\Expression\QueryExpression;
 use Cake\ORM\Query;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\ResultSet;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -24,7 +25,7 @@ use Cake\Validation\Validator;
  * @method \App\Model\Entity\FundingCycle saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
  * @method \App\Model\Entity\FundingCycle patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
  * @method \App\Model\Entity\FundingCycle[] patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\FundingCycle findOrCreate(\Cake\ORM\Query\SelectQuery|callable|array $search, ?callable $callback = null, array $options = [])
+ * @method \App\Model\Entity\FundingCycle findOrCreate(SelectQuery|callable|array $search, ?callable $callback = null, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  * @method \App\Model\Entity\FundingCycle[]|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FundingCycle>|false saveMany(iterable $entities, array $options = [])
  * @method \App\Model\Entity\FundingCycle newEmptyEntity()
@@ -252,16 +253,24 @@ class FundingCyclesTable extends Table
     }
 
     /**
+     * Modifies a query to return funding cycles that have started accepting applications and have not been finalized
+     *
+     * @param SelectQuery $query
+     * @return SelectQuery
+     */
+    public function findCurrent(SelectQuery $query): SelectQuery
+    {
+        return $query
+            ->where(['FundingCycles.application_begin <=' => date('Y-m-d H:i:s')])
+            ->where(['FundingCycles.is_finalized' => false]);
+    }
+
+    /**
      * Modifies a query to return the funding cycle that is currently accepting applications
      *
      * @param \Cake\ORM\Query $query
      * @return \Cake\ORM\Query
      */
-    public function findCurrent(Query $query)
-    {
-        return $this->findCurrentApplying($query);
-    }
-
     public function findCurrentApplying(Query $query)
     {
         $now = date('Y-m-d H:i:s');
@@ -279,24 +288,18 @@ class FundingCyclesTable extends Table
      */
     public function findFuture(Query $query)
     {
-        $now = date('Y-m-d H:i:s');
-
-        return $query
-            ->where(['FundingCycles.application_begin >=' => $now]);
+        return $query->where(['FundingCycles.application_begin >=' => date('Y-m-d H:i:s')]);
     }
 
     /**
-     * Modifies a query to return funding cycles that stopped accepting applications in the past
+     * Modifies a query to return finalized funding cycles
      *
-     * @param \Cake\ORM\Query $query
-     * @return \Cake\ORM\Query
+     * @param SelectQuery $query
+     * @return SelectQuery
      */
-    public function findPast(Query $query)
+    public function findPast(SelectQuery $query): SelectQuery
     {
-        $now = date('Y-m-d H:i:s');
-
-        return $query
-            ->where(['FundingCycles.application_end <=' => $now]);
+        return $query->where(['FundingCycles.is_finalized' => true]);
     }
 
     /**
