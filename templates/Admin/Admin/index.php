@@ -3,23 +3,28 @@
  * @var array<int, list<Project>> $groupedApplications
  * @var \App\View\AppView $this
  * @var array{
- *     takingApplications: \Cake\ORM\ResultSet<\App\Model\Entity\FundingCycle>,
- *     voting: \Cake\ORM\ResultSet<\App\Model\Entity\FundingCycle>,
- *     nextTakingApplications: \App\Model\Entity\FundingCycle|null,
- *     needsAwarding: \Cake\ORM\ResultSet<\App\Model\Entity\FundingCycle>,
+ *     takingApplications: ResultSet<FundingCycle>,
+ *     voting: ResultSet<FundingCycle>,
+ *     nextTakingApplications: FundingCycle|null,
+ *     needsAwarding: ResultSet<FundingCycle>,
+ *     withApplicationsToReview: array<int, FundingCycle>
  * } $fundingCycles
- * @var \Cake\ORM\ResultSet<Project> $recentOutstandingLoans
+ * @var ResultSet<Project> $recentOutstandingLoans
  * @var int $outstandingLoanCount
- * @var \Cake\ORM\ResultSet<\App\Model\Entity\Report> $recentReports
+ * @var ResultSet<Report> $recentReports
  * @var \App\Model\Entity\Article|null $article
- * @var \Cake\ORM\ResultSet<\App\Model\Entity\Transaction> $recentTransactions
+ * @var ResultSet<Transaction> $recentTransactions
  * @var bool $needsAwarding
  * @var bool $needsReviewing
  * @var bool $fundingCycleWarning
  * @var bool $fundingCycleAlert
  */
 
+use App\Model\Entity\FundingCycle;
 use App\Model\Entity\Project;
+use App\Model\Entity\Report;
+use App\Model\Entity\Transaction;
+use Cake\ORM\ResultSet;
 
 $controllers = [
     'Articles' => 'News articles',
