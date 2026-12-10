@@ -1,7 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var array<int, Project> $groupedApplications
+ * @var array<int, list<Project>> $groupedApplications
  * @var array{
  *      withApplicationsToReview: array<int, FundingCycle>
  *  } $fundingCycles

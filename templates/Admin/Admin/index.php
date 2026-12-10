@@ -1,6 +1,6 @@
 <?php
 /**
- * @var array<int, Project> $groupedApplications
+ * @var array<int, list<Project>> $groupedApplications
  * @var \App\View\AppView $this
  * @var array{
  *     takingApplications: \Cake\ORM\ResultSet<\App\Model\Entity\FundingCycle>,
@@ -13,6 +13,10 @@
  * @var \Cake\ORM\ResultSet<\App\Model\Entity\Report> $recentReports
  * @var \App\Model\Entity\Article|null $article
  * @var \Cake\ORM\ResultSet<\App\Model\Entity\Transaction> $recentTransactions
+ * @var bool $needsAwarding
+ * @var bool $needsReviewing
+ * @var bool $fundingCycleWarning
+ * @var bool $fundingCycleAlert
  */
 
 use App\Model\Entity\Project;
@@ -32,23 +36,7 @@ $tabs = [
     'Articles' => 'articles',
 ];
 
-$needsAwarding = !$fundingCycles['needsAwarding']->isEmpty();
 
-$needsReviewing = false;
-foreach ($groupedApplications as $fundingCycleId => $applications) {
-    foreach ($applications as $application) {
-        if ($application->status_id == Project::STATUS_UNDER_REVIEW) {
-            $needsReviewing = true;
-            break 2;
-        }
-    }
-}
-
-$fundingCycleWarning = $fundingCycles['takingApplications']->count() > 1
-    || $fundingCycles['voting']->count() > 1
-    || $fundingCycles['needsAwarding']->count() > 1;
-$fundingCycleAlert = $fundingCycles['takingApplications']->isEmpty()
-    || !$fundingCycles['nextTakingApplications'];
 ?>
 
 <ul class="nav nav-pills" id="myTab" role="tablist">

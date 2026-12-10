@@ -4,8 +4,11 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Controller\AppController;
+use App\Model\Entity\FundingCycle;
+use App\Model\Entity\Project;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\ForbiddenException;
+use Cake\ORM\ResultSet;
 
 class AdminController extends AppController
 {
@@ -39,7 +42,7 @@ class AdminController extends AppController
         ];
 
         // Applications (everything in any non-finalized funding cycles)
-        /** @var \App\Model\Entity\FundingCycle|null $fundingCycle */
+        /** @var FundingCycle|null $fundingCycle */
         $projectsTable = $this->fetchTable('Projects');
         $applications = $projectsTable
             ->find('notDeleted')
@@ -91,6 +94,14 @@ class AdminController extends AppController
             ->orderByDesc('dated')
             ->first();
 
+        // Alerts
+        $this->set([
+            'needsReviewing' => $this->needsReviewAlert($groupedApplications),
+            'needsAwarding' => $this->needsAwardingAlert($fundingCycles),
+            'fundingCycleWarning' => $this->needsFundingCycleWarning($fundingCycles),
+            'fundingCycleAlert' => $this->needsFundingCycleAlert($fundingCycles),
+        ]);
+
         $this->set(compact(
             'article',
             'fundingCycles',
@@ -100,6 +111,32 @@ class AdminController extends AppController
             'recentReports',
             'recentTransactions',
         ));
+    }
+
+    /**
+     * @param array<int, list<Project>> $groupedApplications
+     * @return bool
+     */
+    private function needsReviewAlert(array $groupedApplications): bool
+    {
+        foreach ($groupedApplications as $applications) {
+            foreach ($applications as $application) {
+                if ($application->status_id == Project::STATUS_UNDER_REVIEW) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array{needsAwarding: ResultSet} $fundingCycles
+     * @return bool
+     */
+    private function needsAwardingAlert(array $fundingCycles): bool
+    {
+        return !$fundingCycles['needsAwarding']->isEmpty();
     }
 
     /**
@@ -121,5 +158,33 @@ class AdminController extends AppController
         $this->addBreadcrumbAfterHome('Admin', ['controller' => 'Admin', 'action' => 'index']);
 
         parent::beforeFilter($event);
+    }
+
+    /**
+     * @param array{
+     *     takingApplications: ResultSet,
+     *     voting: ResultSet,
+     *     needsAwarding: ResultSet
+     * } $fundingCycles
+     * @return bool
+     */
+    private function needsFundingCycleWarning(array $fundingCycles): bool
+    {
+        return $fundingCycles['takingApplications']->count() > 1
+            || $fundingCycles['voting']->count() > 1
+            || $fundingCycles['needsAwarding']->count() > 1;
+    }
+
+    /**
+     * @param array{
+     *     takingApplications: ResultSet,
+     *     nextTakingApplications: FundingCycle|null
+     * } $fundingCycles
+     * @return bool
+     */
+    private function needsFundingCycleAlert(array $fundingCycles): bool
+    {
+        return $fundingCycles['takingApplications']->isEmpty()
+            || !$fundingCycles['nextTakingApplications'];
     }
 }
