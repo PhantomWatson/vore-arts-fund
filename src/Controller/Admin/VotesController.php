@@ -48,7 +48,7 @@ class VotesController extends AdminController
         $projectsTable = $this->fetchTable('Projects');
 
         if (!$fundingCycleId) {
-            $currentCycle = $fundingCyclesTable->find('current')->first();
+            $currentCycle = $fundingCyclesTable->find('currentApplying')->first();
             $fundingCycleId = $currentCycle ? $currentCycle->id : null;
         }
         $fundingCycle = $fundingCycleId ? $fundingCyclesTable->get($fundingCycleId) : null;

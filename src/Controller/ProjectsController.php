@@ -79,7 +79,7 @@ class ProjectsController extends AppController
     {
         // Check if applications can be accepted
         /** @var \App\Model\Entity\FundingCycle $fundingCycle */
-        $fundingCycle = $this->FundingCycles->find('current')->first();
+        $fundingCycle = $this->FundingCycles->find('currentApplying')->first();
         if (is_null($fundingCycle)) {
             $this->title('Unable to Apply for Funding');
             $nextFundingCycle = $this->FundingCycles->find('nextApplying')->first();
@@ -406,7 +406,7 @@ class ProjectsController extends AppController
     protected function setProjectVars()
     {
         /** @var \App\Model\Entity\FundingCycle $fundingCycle */
-        $fundingCycle = $this->FundingCycles->find('current')->first();
+        $fundingCycle = $this->FundingCycles->find('currentApplying')->first();
         $categories = $this->Categories->getOrdered();
         $deadline = $fundingCycle?->application_end_local->format('F j, Y');
         $questionsTable = $this->fetchTable('Questions');
@@ -499,7 +499,7 @@ class ProjectsController extends AppController
     {
         // Check if applications can be accepted
         /** @var \App\Model\Entity\FundingCycle $fundingCycle */
-        $fundingCycle = $this->FundingCycles->find('current')->first();
+        $fundingCycle = $this->FundingCycles->find('currentApplying')->first();
         if (is_null($fundingCycle)) {
             $nextFundingCycle = $this->FundingCycles->find('nextApplying')->first();
             $this->set(compact('nextFundingCycle'));
