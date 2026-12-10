@@ -43,7 +43,9 @@ use App\Model\Entity\Project;
                     ['class' => 'btn btn-sm btn-primary ms-2']
                 ) ?>
             </p>
-        <?php elseif ($applications): ?>
+        <?php endif; ?>
+
+        <?php if (!$applications->isEmpty()): ?>
             <table class="table">
                 <thead>
                     <tr>
@@ -83,7 +85,7 @@ use App\Model\Entity\Project;
             </table>
         <?php else: ?>
             <p>
-                No applications yet
+                No applications yet for this funding cycle
             </p>
         <?php endif; ?>
     </div>
