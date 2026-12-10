@@ -1,6 +1,6 @@
 <?php
 /**
- * @var \Cake\ORM\ResultSet<Project> $applications
+ * @var array<int, Project> $groupedApplications
  * @var \App\View\AppView $this
  * @var array{
  *     takingApplications: \Cake\ORM\ResultSet<\App\Model\Entity\FundingCycle>,
@@ -33,9 +33,17 @@ $tabs = [
 ];
 
 $needsAwarding = !$fundingCycles['needsAwarding']->isEmpty();
-$needsReviewing = $applications->some(function (Project $application) {
-    return $application->status_id == Project::STATUS_UNDER_REVIEW;
-});
+
+$needsReviewing = false;
+foreach ($groupedApplications as $fundingCycleId => $applications) {
+    foreach ($applications as $application) {
+        if ($application->status_id == Project::STATUS_UNDER_REVIEW) {
+            $needsReviewing = true;
+            break 2;
+        }
+    }
+}
+
 $fundingCycleWarning = $fundingCycles['takingApplications']->count() > 1
     || $fundingCycles['voting']->count() > 1
     || $fundingCycles['needsAwarding']->count() > 1;

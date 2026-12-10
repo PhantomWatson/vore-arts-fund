@@ -6,7 +6,6 @@ namespace App\Controller\Admin;
 use App\Controller\AppController;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\ForbiddenException;
-use Cake\Http\Response;
 
 class AdminController extends AppController
 {
@@ -39,16 +38,26 @@ class AdminController extends AppController
                 ->first(),
         ];
 
-        // Applications
+        // Applications (everything in any non-finalized funding cycles)
         /** @var \App\Model\Entity\FundingCycle|null $fundingCycle */
-        $applications = [];
         $projectsTable = $this->fetchTable('Projects');
-        if ($fundingCycles['takingApplications']->first()) {
-            $applications = $projectsTable
-                ->find('notDeleted')
-                ->where(['Projects.funding_cycle_id' => $fundingCycles['takingApplications']->first()->id])
-                ->contain(['Users'])
-                ->all();
+        $applications = $projectsTable
+            ->find('notDeleted')
+            ->contain(['Users'])
+            ->notMatching('FundingCycles', function ($q) {
+                return $q->where(['FundingCycles.is_finalized' => true]);
+            })
+            ->orderByAsc('Projects.funding_cycle_id')
+            ->orderByAsc('Projects.title')
+            ->all();
+        $groupedApplications = [];
+        foreach ($applications as $application) {
+            $fundingCycleId = $application->funding_cycle_id;
+            $groupedApplications[$fundingCycleId][] = $application;
+        }
+        $fundingCycles['withApplicationsToReview'] = [];
+        foreach (array_keys($groupedApplications) as $fundingCycleId) {
+            $fundingCycles['withApplicationsToReview'][$fundingCycleId] = $fundingCyclesTable->get($fundingCycleId);
         }
 
         // Loans
@@ -83,9 +92,9 @@ class AdminController extends AppController
             ->first();
 
         $this->set(compact(
-            'applications',
             'article',
             'fundingCycles',
+            'groupedApplications',
             'outstandingLoanCount',
             'recentOutstandingLoans',
             'recentReports',

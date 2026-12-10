@@ -1,12 +1,13 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \Cake\ORM\ResultSet<Project> $applications
+ * @var array<int, Project> $groupedApplications
  * @var array{
- *      takingApplications: \Cake\ORM\ResultSet<\App\Model\Entity\FundingCycle>
+ *      withApplicationsToReview: array<int, FundingCycle>
  *  } $fundingCycles
  */
 
+use App\Model\Entity\FundingCycle;
 use App\Model\Entity\Project;
 
 ?>
@@ -45,7 +46,11 @@ use App\Model\Entity\Project;
             </p>
         <?php endif; ?>
 
-        <?php if (!$applications->isEmpty()): ?>
+        <?php foreach ($groupedApplications as $fundingCycleId => $applications): ?>
+            <h3>
+                <?= $fundingCycles['withApplicationsToReview'][$fundingCycleId]->name ?>
+            </h3>
+
             <table class="table">
                 <thead>
                     <tr>
@@ -83,7 +88,9 @@ use App\Model\Entity\Project;
                     <?php endforeach; ?>
                 </tbody>
             </table>
-        <?php else: ?>
+        <?php endforeach; ?>
+
+        <?php if (!$groupedApplications): ?>
             <p>
                 No applications yet for this funding cycle
             </p>
