@@ -5,9 +5,9 @@ RewriteBase /
     RewriteEngine On
 
     # Redirect www and other noncanonical subdomains to non-www
-    RewriteCond %{HTTP_HOST} ^www\.voreartsfund\.org [NC]
-    RewriteCond %{HTTP_HOST} ^voreartsfund\.org\.phantomwatson\.com$ [OR]
-    RewriteCond %{HTTP_HOST} ^www\.voreartsfund\.org\.phantomwatson\.com$
+    RewriteCond %{HTTP_HOST} ^www\.voreartsfund\.org [NC,OR]
+    RewriteCond %{HTTP_HOST} ^voreartsfund\.org\.phantomwatson\.com [NC,OR]
+    RewriteCond %{HTTP_HOST} ^www\.voreartsfund\.org\.phantomwatson\.com [NC]
     RewriteRule ^(.*)$ https://voreartsfund.org/$1 [R=301,L]
 
     RewriteCond %{REQUEST_FILENAME} !-f
