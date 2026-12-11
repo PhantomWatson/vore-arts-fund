@@ -45,10 +45,7 @@ class ReportDueNudge implements NudgeInterface
         $deadline = $reportsTable->getDeadlineForNextReport($project);
         $now = new \DateTimeImmutable();
         if ($deadline < $now) {
-            // If the deadline has already passed, we shouldn't be sending a nudge about it being due
-            $msg = "The system attempted to send a \"report due\" nudge for project #$project->id despite that deadline having already passed";
-            new ErrorAlert()->send($msg);
-            return $msg;
+            return "Skipped sending a \"report due\" nudge for project #$project->id because that deadline has already passed";
         }
 
         $usersTable = TableRegistry::getTableLocator()->get('Users');
