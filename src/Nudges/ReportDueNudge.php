@@ -19,7 +19,7 @@ class ReportDueNudge implements NudgeInterface
 {
     /**
      * Non-repaid projects that have received a loan more than 11 months ago and haven't received a nudge in the
-     * last week or submitted a report in the last 11 months
+     * last week or submitted a report in the last 11 months, and whose report deadline hasn't yet passed
      *
      * @return CollectionInterface<Project>|null
      */
@@ -34,6 +34,7 @@ class ReportDueNudge implements NudgeInterface
                 threshold: '-1 week',
             )
             ->find('withReportAlmostDue')
+            ->find('withReportDeadlineNotPassed') // Overdue reports are no longer "due soon"
             ->find('withActivityInLastTwoYears') // Stop nudging after two years
             ->all();
     }

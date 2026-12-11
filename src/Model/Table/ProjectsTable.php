@@ -11,6 +11,7 @@ use Cake\Datasource\EntityInterface;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Event\Event;
 use Cake\I18n\Date;
+use Cake\I18n\DateTime;
 use Cake\ORM\Query;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -693,6 +694,35 @@ class ProjectsTable extends Table
         return $query
             ->find('withoutRecentReports', threshold: $threshold)
             ->where(['Projects.loan_awarded_date <' => new Date($threshold)]);
+    }
+
+    /**
+     * Excludes projects who became disqualified due to failing to submit a report before a deadline
+     *
+     * Mirrors ReportsTable::getDeadlineForNextReport(), where the deadline is one year after the later of the loan
+     * award date and the last report, so the deadline is still upcoming if either of those is less than a year old
+     *
+     * @param Query $query
+     * @return Query
+     */
+    public function findWithReportDeadlineNotPassed(Query $query): Query
+    {
+        $recentReports = $this->Reports
+            ->find()
+            ->select(['Reports.id'])
+            ->where(function (QueryExpression $exp) {
+                return $exp->equalFields('Reports.project_id', 'Projects.id');
+            })
+            ->where(['Reports.created >' => new DateTime('-12 months')]);
+
+        return $query->where([
+            'OR' => [
+                'Projects.loan_awarded_date >' => new Date('-12 months'),
+                function (QueryExpression $exp) use ($recentReports) {
+                    return $exp->exists($recentReports);
+                },
+            ],
+        ]);
     }
 
     /**

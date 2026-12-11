@@ -631,6 +631,35 @@ class ProjectsTableTest extends TestCase
     }
 
     /**
+     * Tests that projects whose report deadline has passed are excluded
+     *
+     * @return void
+     */
+    public function testFindWithReportDeadlineNotPassed(): void
+    {
+        // The fixture project's only report is old
+        $this->getTableLocator()->get('Reports')->updateAll(['created' => new DateTime('-3 years')], []);
+        $upcoming = $this->insertProject(['loan_awarded_date' => new Date('-11 months')]);
+        $this->insertProject(['loan_awarded_date' => new Date('-13 months')]);
+        $reportUpcoming = $this->insertProject(['loan_awarded_date' => new Date('-3 years')]);
+        $this->insertRow('Reports', [
+            'body' => 'A report',
+            'created' => new DateTime('-11 months -2 weeks'),
+            'project_id' => $reportUpcoming,
+            'user_id' => 1,
+        ]);
+        $reportPassed = $this->insertProject(['loan_awarded_date' => new Date('-3 years')]);
+        $this->insertRow('Reports', [
+            'body' => 'A report',
+            'created' => new DateTime('-13 months'),
+            'project_id' => $reportPassed,
+            'user_id' => 1,
+        ]);
+
+        $this->assertEqualsCanonicalizing([$upcoming, $reportUpcoming], $this->findIds('withReportDeadlineNotPassed'));
+    }
+
+    /**
      * Tests that recent unpaid loans are returned, most recent first
      *
      * @return void
