@@ -21,6 +21,13 @@ $data = $this->getRequest()->getData();
 $saveMode = $data['save-mode'] ?? null;
 
 // After a failed submission, re-populate with the submitted images rather than the saved ones
+/** @var list<array{
+ *     caption: string,
+ *     filename: string,
+ *     id: int|null,
+ *     weight: int|null
+ * }> $preloadImageData
+ */
 $preloadImageData = array_map(function (ProjectImage|array $image) {
     return [
         'caption' => $image['caption'] ?? '',
@@ -218,169 +225,25 @@ $getAgreementCheckedValue = function ($key, $data, $project)
         <?= $this->element('loan_terms') ?>
     </fieldset>
 
-    <fieldset>
-        <legend>
-            Funding Request
-        </legend>
-        <div class="form-group required">
-            <label for="amount-requested">
-                Amount Requested
-            </label>
-            <?php $this->Form->setTemplates([
-                'formGroup' => '{{input}}',
-                'inputContainer' => '{{content}}',
-            ]); ?>
-            <div class="input-with-footnote">
-                <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <?= $this->Form->control(
-                        'amount_requested',
-                        [
-                            'required' => true,
-                            'type' => 'number',
-                            'step' => 1,
-                            'max' => $fundingCycle->funding_available,
-                            'min' => 1,
-                        ],
-                    ) ?>
-                    <span class="input-group-text">.00</span>
-                </div>
-                <p class="footnote">
-                    Please round to the nearest dollar,
-                    <span id="maximum-allowed-request">
-                        maximum <?= $fundingCycle->funding_available_formatted ?>
-                    </span>
-                </p>
-            </div>
-            <?php $this->Form->setTemplates([
-                'formGroup' => $defaultFormTemplate['formGroup'],
-                'inputContainer' => $defaultFormTemplate['inputContainer'],
-            ]); ?>
-        </div>
+    <?= $this->element(
+        'Projects/form/funding_request',
+        compact('fundingCycle', 'defaultFormTemplate')
+    ) ?>
 
-        <?= $this->Form->control('check_name', ['label' => 'Who should the check should be made out to?']) ?>
+    <?= $this->element(
+        'Projects/form/project',
+        compact('questions')
+    ) ?>
 
-        <div class="input-with-footnote">
-            <div class="form-group required accept-partial">
-                <?= $this->Form->label('accept-partial-payout-0', 'Would you accept a partial payout?') ?>
-                <?= $this->Form->radio('accept_partial_payout', [1 => 'Yes', 0 => 'No'], ['required' => true]) ?>
-                <p class="footnote">
-                    We may not have the budget to pay out this full amount. Would you still like to be considered for a
-                    smaller amount?
-                </p>
-            </div>
-        </div>
-    </fieldset>
+    <?= $this->element(
+        'Projects/form/images',
+        compact('preloadImageData', 'defaultFormTemplate')
+    ) ?>
 
-    <fieldset>
-        <legend>
-            Project
-        </legend>
-        <?= $this->Form->control('title', [
-            'required' => true,
-            'label' => 'The title of your project',
-            'templateVars' => [
-                'footnote' => 'This could be the actual title that your finished work will have or just a description of what you\'re trying to pay for, like "Canvases and paint" or "Fix theater sound system"',
-            ],
-            'type' => 'inputWithFootnote',
-        ]) ?>
-
-        <?= $this->Form->control(
-            'category_id',
-            ['empty' => true, 'required' => true],
-        ) ?>
-
-        <div class="form-group select required">
-            <label for="description">
-                Description of your project (please provide a detailed proposal, including goals, audience, and timeline)
-            </label>
-            <?= $this->Form->textarea(
-                'description',
-                [
-                    'id' => 'description',
-                    'required' => true,
-                    'type' => 'textarea',
-                ],
-            ) ?>
-            <?= $this->Form->error('description') ?>
-        </div>
-
-        <?php foreach ($questions as $i => $question) : ?>
-            <div class="form-group select required">
-                <label for="<?= "question-$i" ?>">
-                    <?= $question->question ?>
-                </label>
-                <?= $this->Form->hidden("answers.$i.question_id", ['value' => $question->id]) ?>
-                <?= $this->Form->textarea(
-                    "answers.$i.answer",
-                    [
-                        'id' => "question-$i",
-                        'required' => true,
-                        'type' => 'textarea',
-                    ],
-                ) ?>
-                <?= $this->Form->error("answers.$i.answer") ?>
-            </div>
-        <?php endforeach; ?>
-    </fieldset>
-
-    <fieldset>
-        <legend>
-            Images
-        </legend>
-        <p>
-            Have images to help convey what your project is? Upload up to five of them here.
-        </p>
-        <div id="image-uploader-root"></div>
-        <p>
-            Sexually explicit or disturbingly violent imagery may not be included in an application and may result
-            in disqualification.
-        </p>
-        <script>
-            window.preloadImages = <?= json_encode($preloadImageData) ?>;
-            window.imageUploaderConfig = {type: 'projects'};
-        </script>
-    </fieldset>
-
-    <fieldset>
-        <legend>
-            Mailing address
-        </legend>
-        <p>
-            <?php if ($project->address && $project->zipcode) : ?>
-                Please confirm that your mailing address is still correct, and update it if needed.
-                Note that this must be a Muncie address.
-            <?php else : ?>
-                Before you apply for funding, we need to know your mailing address so we'll know where to send your
-                check. Note that this must be a Muncie address.
-            <?php endif; ?>
-        </p>
-
-        <div class="form-group required">
-            <label for="amount-requested">
-                Street address
-            </label>
-            <?php $this->Form->setTemplates([
-                'formGroup' => '{{input}}',
-                'inputContainer' => '{{content}}',
-            ]); ?>
-            <div class="input-group mb-3">
-                <?= $this->Form->control(
-                    'address',
-                    [
-                        'placeholder' => '123 N. Example Blvd.',
-                        'required' => true,
-                    ],
-                ) ?>
-                <span class="input-group-text" id="address-postfix">, Muncie, IN</span>
-            </div>
-            <?php $this->Form->setTemplates([
-                'formGroup' => $defaultFormTemplate['formGroup'],
-                'inputContainer' => $defaultFormTemplate['inputContainer'],
-            ]); ?>
-        </div>
-        <?= $this->Form->control('zipcode', ['label' => 'ZIP code']) ?>
-    </fieldset>
+    <?= $this->element(
+        'Projects/form/mailing_address',
+        compact('project', 'defaultFormTemplate')
+    ) ?>
 
     <div class="form-group save-mode">
         <div class="form-check">
