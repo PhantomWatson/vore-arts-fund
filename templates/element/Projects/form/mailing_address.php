@@ -25,20 +25,25 @@ $defaultFormTemplate = include CONFIG . 'bootstrap_form.php';
         <label for="amount-requested">
             Street address
         </label>
-        <?php $this->Form->setTemplates([
-            'formGroup' => '{{input}}',
-            'inputContainer' => '{{content}}',
-        ]); ?>
-        <div class="input-group mb-3">
-            <?= $this->Form->control(
-                'address',
-                [
-                    'placeholder' => '123 N. Example Blvd.',
-                    'required' => true,
-                ],
-            ) ?>
-            <span class="input-group-text" id="address-postfix">, Muncie, IN</span>
-        </div>
+        <?php
+            $wrapperStart = '<div class="input-group mb-3">';
+            $wrapperEnd = '</div>';
+            $postfix = '<span class="input-group-text" id="address-postfix">, Muncie, IN</span>';
+            $this->Form->setTemplates([
+                'formGroup' => '{{input}}',
+                'inputContainer' => "$wrapperStart{{content}}$postfix$wrapperEnd",
+                'inputContainerError' => "$wrapperStart{{content}}$postfix$wrapperEnd{{error}}",
+            ]);
+        ?>
+
+        <?= $this->Form->control(
+            'address',
+            [
+                'placeholder' => '123 N. Example Blvd.',
+                'required' => true,
+            ],
+        ) ?>
+
         <?php $this->Form->setTemplates([
             'formGroup' => $defaultFormTemplate['formGroup'],
             'inputContainer' => $defaultFormTemplate['inputContainer'],
