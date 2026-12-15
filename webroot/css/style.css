@@ -2444,8 +2444,8 @@ textarea.form-control-lg {
   clip: rect(0, 0, 0, 0);
   pointer-events: none;
 }
-.btn-check[disabled] + .btn, .btn-check[disabled] + #navbar-cta, .vote-actions .btn-check[disabled] + button,
-.vote-rank .btn-check[disabled] + button, .btn-check:disabled + .btn, .btn-check:disabled + #navbar-cta, .vote-actions .btn-check:disabled + button,
+.btn-check[disabled] + .btn, .navbar .btn-check[disabled] + .navbar-cta, .vote-actions .btn-check[disabled] + button,
+.vote-rank .btn-check[disabled] + button, .btn-check:disabled + .btn, .navbar .btn-check:disabled + .navbar-cta, .vote-actions .btn-check:disabled + button,
 .vote-rank .btn-check:disabled + button {
   pointer-events: none;
   filter: none;
@@ -2645,13 +2645,13 @@ textarea.form-control-lg {
 .input-group > .form-floating:focus-within {
   z-index: 5;
 }
-.input-group .btn, .input-group #navbar-cta, .input-group .vote-actions button, .vote-actions .input-group button,
+.input-group .btn, .input-group .navbar .navbar-cta, .navbar .input-group .navbar-cta, .input-group .vote-actions button, .vote-actions .input-group button,
 .input-group .vote-rank button,
 .vote-rank .input-group button {
   position: relative;
   z-index: 2;
 }
-.input-group .btn:focus, .input-group #navbar-cta:focus, .input-group .vote-actions button:focus, .vote-actions .input-group button:focus,
+.input-group .btn:focus, .input-group .navbar .navbar-cta:focus, .navbar .input-group .navbar-cta:focus, .input-group .vote-actions button:focus, .vote-actions .input-group button:focus,
 .input-group .vote-rank button:focus,
 .vote-rank .input-group button:focus {
   z-index: 5;
@@ -2676,7 +2676,7 @@ textarea.form-control-lg {
 .input-group-lg > .form-select,
 .input-group-lg > .input-group-text,
 .input-group-lg > .btn,
-.input-group-lg > #navbar-cta,
+.navbar .input-group-lg > .navbar-cta,
 .vote-actions .input-group-lg > button,
 .vote-rank .input-group-lg > button {
   padding: 0.5rem 1rem;
@@ -2688,7 +2688,7 @@ textarea.form-control-lg {
 .input-group-sm > .form-select,
 .input-group-sm > .input-group-text,
 .input-group-sm > .btn,
-.input-group-sm > #navbar-cta,
+.navbar .input-group-sm > .navbar-cta,
 .vote-actions .input-group-sm > button,
 .vote-rank .input-group-sm > button {
   padding: 0.25rem 0.5rem;
@@ -2906,7 +2906,7 @@ textarea.form-control-lg {
   z-index: 4;
 }
 
-.btn, #navbar-cta, .vote-actions button,
+.btn, .navbar .navbar-cta, .vote-actions button,
 .vote-rank button {
   --bs-btn-padding-x: 1.5rem;
   --bs-btn-padding-y: 0.5rem;
@@ -2941,24 +2941,24 @@ textarea.form-control-lg {
   transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn, #navbar-cta, .vote-actions button,
+  .btn, .navbar .navbar-cta, .vote-actions button,
   .vote-rank button {
     transition: none;
   }
 }
-.btn:hover, #navbar-cta:hover, .vote-actions button:hover,
+.btn:hover, .navbar .navbar-cta:hover, .vote-actions button:hover,
 .vote-rank button:hover {
   color: var(--bs-btn-hover-color);
   background-color: var(--bs-btn-hover-bg);
   border-color: var(--bs-btn-hover-border-color);
 }
-.btn-check + .btn:hover, .btn-check + #navbar-cta:hover, .vote-actions .btn-check + button:hover,
+.btn-check + .btn:hover, .navbar .btn-check + .navbar-cta:hover, .vote-actions .btn-check + button:hover,
 .vote-rank .btn-check + button:hover {
   color: var(--bs-btn-color);
   background-color: var(--bs-btn-bg);
   border-color: var(--bs-btn-border-color);
 }
-.btn:focus-visible, #navbar-cta:focus-visible, .vote-actions button:focus-visible,
+.btn:focus-visible, .navbar .navbar-cta:focus-visible, .vote-actions button:focus-visible,
 .vote-rank button:focus-visible {
   color: var(--bs-btn-hover-color);
   background-color: var(--bs-btn-hover-bg);
@@ -2966,37 +2966,37 @@ textarea.form-control-lg {
   outline: 0;
   box-shadow: var(--bs-btn-focus-box-shadow);
 }
-.btn-check:focus-visible + .btn, .btn-check:focus-visible + #navbar-cta, .vote-actions .btn-check:focus-visible + button,
+.btn-check:focus-visible + .btn, .navbar .btn-check:focus-visible + .navbar-cta, .vote-actions .btn-check:focus-visible + button,
 .vote-rank .btn-check:focus-visible + button {
   border-color: var(--bs-btn-hover-border-color);
   outline: 0;
   box-shadow: var(--bs-btn-focus-box-shadow);
 }
-.btn-check:checked + .btn, .btn-check:checked + #navbar-cta, .vote-actions .btn-check:checked + button,
-.vote-rank .btn-check:checked + button, :not(.btn-check) + .btn:active, :not(.btn-check) + #navbar-cta:active, .vote-actions :not(.btn-check) + button:active,
-.vote-rank :not(.btn-check) + button:active, .btn:first-child:active, #navbar-cta:first-child:active, .vote-actions button:first-child:active,
-.vote-rank button:first-child:active, .btn.active, .active#navbar-cta, .vote-actions button.active,
-.vote-rank button.active, .btn.show, .show#navbar-cta, .vote-actions button.show,
+.btn-check:checked + .btn, .navbar .btn-check:checked + .navbar-cta, .vote-actions .btn-check:checked + button,
+.vote-rank .btn-check:checked + button, :not(.btn-check) + .btn:active, .navbar :not(.btn-check) + .navbar-cta:active, .vote-actions :not(.btn-check) + button:active,
+.vote-rank :not(.btn-check) + button:active, .btn:first-child:active, .navbar .navbar-cta:first-child:active, .vote-actions button:first-child:active,
+.vote-rank button:first-child:active, .btn.active, .navbar .active.navbar-cta, .vote-actions button.active,
+.vote-rank button.active, .btn.show, .navbar .show.navbar-cta, .vote-actions button.show,
 .vote-rank button.show {
   color: var(--bs-btn-active-color);
   background-color: var(--bs-btn-active-bg);
   border-color: var(--bs-btn-active-border-color);
 }
-.btn-check:checked + .btn:focus-visible, .btn-check:checked + #navbar-cta:focus-visible, .vote-actions .btn-check:checked + button:focus-visible,
-.vote-rank .btn-check:checked + button:focus-visible, :not(.btn-check) + .btn:active:focus-visible, :not(.btn-check) + #navbar-cta:active:focus-visible, .vote-actions :not(.btn-check) + button:active:focus-visible,
-.vote-rank :not(.btn-check) + button:active:focus-visible, .btn:first-child:active:focus-visible, #navbar-cta:first-child:active:focus-visible, .vote-actions button:first-child:active:focus-visible,
-.vote-rank button:first-child:active:focus-visible, .btn.active:focus-visible, .active#navbar-cta:focus-visible, .vote-actions button.active:focus-visible,
-.vote-rank button.active:focus-visible, .btn.show:focus-visible, .show#navbar-cta:focus-visible, .vote-actions button.show:focus-visible,
+.btn-check:checked + .btn:focus-visible, .navbar .btn-check:checked + .navbar-cta:focus-visible, .vote-actions .btn-check:checked + button:focus-visible,
+.vote-rank .btn-check:checked + button:focus-visible, :not(.btn-check) + .btn:active:focus-visible, .navbar :not(.btn-check) + .navbar-cta:active:focus-visible, .vote-actions :not(.btn-check) + button:active:focus-visible,
+.vote-rank :not(.btn-check) + button:active:focus-visible, .btn:first-child:active:focus-visible, .navbar .navbar-cta:first-child:active:focus-visible, .vote-actions button:first-child:active:focus-visible,
+.vote-rank button:first-child:active:focus-visible, .btn.active:focus-visible, .navbar .active.navbar-cta:focus-visible, .vote-actions button.active:focus-visible,
+.vote-rank button.active:focus-visible, .btn.show:focus-visible, .navbar .show.navbar-cta:focus-visible, .vote-actions button.show:focus-visible,
 .vote-rank button.show:focus-visible {
   box-shadow: var(--bs-btn-focus-box-shadow);
 }
-.btn-check:checked:focus-visible + .btn, .btn-check:checked:focus-visible + #navbar-cta, .vote-actions .btn-check:checked:focus-visible + button,
+.btn-check:checked:focus-visible + .btn, .navbar .btn-check:checked:focus-visible + .navbar-cta, .vote-actions .btn-check:checked:focus-visible + button,
 .vote-rank .btn-check:checked:focus-visible + button {
   box-shadow: var(--bs-btn-focus-box-shadow);
 }
-.btn:disabled, #navbar-cta:disabled, .vote-actions button:disabled,
-.vote-rank button:disabled, .btn.disabled, .disabled#navbar-cta, .vote-actions button.disabled,
-.vote-rank button.disabled, fieldset:disabled .btn, fieldset:disabled #navbar-cta, fieldset:disabled .vote-actions button, .vote-actions fieldset:disabled button,
+.btn:disabled, .navbar .navbar-cta:disabled, .vote-actions button:disabled,
+.vote-rank button:disabled, .btn.disabled, .navbar .disabled.navbar-cta, .vote-actions button.disabled,
+.vote-rank button.disabled, fieldset:disabled .btn, fieldset:disabled .navbar .navbar-cta, .navbar fieldset:disabled .navbar-cta, fieldset:disabled .vote-actions button, .vote-actions fieldset:disabled button,
 fieldset:disabled .vote-rank button,
 .vote-rank fieldset:disabled button {
   color: var(--bs-btn-disabled-color);
@@ -3006,7 +3006,7 @@ fieldset:disabled .vote-rank button,
   opacity: var(--bs-btn-disabled-opacity);
 }
 
-.btn-primary, #navbar-cta, .vote-actions button.vote-actions-vote, .vote-actions button.vote-actions-rank,
+.btn-primary, .navbar .navbar-cta, .vote-actions button.vote-actions-vote, .vote-actions button.vote-actions-rank,
 .vote-rank button.vote-actions-vote,
 .vote-rank button.vote-actions-rank {
   --bs-btn-color: #fff;
@@ -3305,7 +3305,7 @@ fieldset:disabled .vote-rank button,
   color: var(--bs-btn-hover-color);
 }
 
-.btn-lg, .btn-group-lg > .btn, .btn-group-lg > #navbar-cta, .vote-actions .btn-group-lg > button,
+.btn-lg, .btn-group-lg > .btn, .navbar .btn-group-lg > .navbar-cta, .vote-actions .btn-group-lg > button,
 .vote-rank .btn-group-lg > button {
   --bs-btn-padding-y: 0.5rem;
   --bs-btn-padding-x: 1rem;
@@ -3314,7 +3314,7 @@ fieldset:disabled .vote-rank button,
 }
 
 .btn-sm, .vote-actions button.vote-actions-change-vote,
-.vote-rank button.vote-actions-change-vote, .btn-group-sm > .btn, .btn-group-sm > #navbar-cta, .vote-actions .btn-group-sm > button,
+.vote-rank button.vote-actions-change-vote, .btn-group-sm > .btn, .navbar .btn-group-sm > .navbar-cta, .vote-actions .btn-group-sm > button,
 .vote-rank .btn-group-sm > button {
   --bs-btn-padding-y: 0.25rem;
   --bs-btn-padding-x: 0.5rem;
@@ -3682,59 +3682,59 @@ fieldset:disabled .vote-rank button,
   display: inline-flex;
   vertical-align: middle;
 }
-.btn-group > .btn, .btn-group > #navbar-cta, .vote-actions .btn-group > button,
+.btn-group > .btn, .navbar .btn-group > .navbar-cta, .vote-actions .btn-group > button,
 .vote-rank .btn-group > button,
 .btn-group-vertical > .btn,
-.btn-group-vertical > #navbar-cta,
+.navbar .btn-group-vertical > .navbar-cta,
 .vote-actions .btn-group-vertical > button,
 .vote-rank .btn-group-vertical > button {
   position: relative;
   flex: 1 1 auto;
 }
-.btn-group > .btn-check:checked + .btn, .btn-group > .btn-check:checked + #navbar-cta, .vote-actions .btn-group > .btn-check:checked + button,
+.btn-group > .btn-check:checked + .btn, .navbar .btn-group > .btn-check:checked + .navbar-cta, .vote-actions .btn-group > .btn-check:checked + button,
 .vote-rank .btn-group > .btn-check:checked + button,
 .btn-group > .btn-check:focus + .btn,
-.btn-group > .btn-check:focus + #navbar-cta,
+.navbar .btn-group > .btn-check:focus + .navbar-cta,
 .vote-actions .btn-group > .btn-check:focus + button,
 .vote-rank .btn-group > .btn-check:focus + button,
 .btn-group > .btn:hover,
-.btn-group > #navbar-cta:hover,
+.navbar .btn-group > .navbar-cta:hover,
 .vote-actions .btn-group > button:hover,
 .vote-rank .btn-group > button:hover,
 .btn-group > .btn:focus,
-.btn-group > #navbar-cta:focus,
+.navbar .btn-group > .navbar-cta:focus,
 .vote-actions .btn-group > button:focus,
 .vote-rank .btn-group > button:focus,
 .btn-group > .btn:active,
-.btn-group > #navbar-cta:active,
+.navbar .btn-group > .navbar-cta:active,
 .vote-actions .btn-group > button:active,
 .vote-rank .btn-group > button:active,
 .btn-group > .btn.active,
-.btn-group > .active#navbar-cta,
+.navbar .btn-group > .active.navbar-cta,
 .vote-actions .btn-group > button.active,
 .vote-rank .btn-group > button.active,
 .btn-group-vertical > .btn-check:checked + .btn,
-.btn-group-vertical > .btn-check:checked + #navbar-cta,
+.navbar .btn-group-vertical > .btn-check:checked + .navbar-cta,
 .vote-actions .btn-group-vertical > .btn-check:checked + button,
 .vote-rank .btn-group-vertical > .btn-check:checked + button,
 .btn-group-vertical > .btn-check:focus + .btn,
-.btn-group-vertical > .btn-check:focus + #navbar-cta,
+.navbar .btn-group-vertical > .btn-check:focus + .navbar-cta,
 .vote-actions .btn-group-vertical > .btn-check:focus + button,
 .vote-rank .btn-group-vertical > .btn-check:focus + button,
 .btn-group-vertical > .btn:hover,
-.btn-group-vertical > #navbar-cta:hover,
+.navbar .btn-group-vertical > .navbar-cta:hover,
 .vote-actions .btn-group-vertical > button:hover,
 .vote-rank .btn-group-vertical > button:hover,
 .btn-group-vertical > .btn:focus,
-.btn-group-vertical > #navbar-cta:focus,
+.navbar .btn-group-vertical > .navbar-cta:focus,
 .vote-actions .btn-group-vertical > button:focus,
 .vote-rank .btn-group-vertical > button:focus,
 .btn-group-vertical > .btn:active,
-.btn-group-vertical > #navbar-cta:active,
+.navbar .btn-group-vertical > .navbar-cta:active,
 .vote-actions .btn-group-vertical > button:active,
 .vote-rank .btn-group-vertical > button:active,
 .btn-group-vertical > .btn.active,
-.btn-group-vertical > .active#navbar-cta,
+.navbar .btn-group-vertical > .active.navbar-cta,
 .vote-actions .btn-group-vertical > button.active,
 .vote-rank .btn-group-vertical > button.active {
   z-index: 1;
@@ -3752,32 +3752,32 @@ fieldset:disabled .vote-rank button,
 .btn-group {
   border-radius: 5px;
 }
-.btn-group > :not(.btn-check:first-child) + .btn, .btn-group > :not(.btn-check:first-child) + #navbar-cta, .vote-actions .btn-group > :not(.btn-check:first-child) + button,
+.btn-group > :not(.btn-check:first-child) + .btn, .navbar .btn-group > :not(.btn-check:first-child) + .navbar-cta, .vote-actions .btn-group > :not(.btn-check:first-child) + button,
 .vote-rank .btn-group > :not(.btn-check:first-child) + button,
 .btn-group > .btn-group:not(:first-child) {
   margin-left: calc(-1 * var(--bs-border-width));
 }
-.btn-group > .btn:not(:last-child):not(.dropdown-toggle), .btn-group > #navbar-cta:not(:last-child):not(.dropdown-toggle), .vote-actions .btn-group > button:not(:last-child):not(.dropdown-toggle),
+.btn-group > .btn:not(:last-child):not(.dropdown-toggle), .navbar .btn-group > .navbar-cta:not(:last-child):not(.dropdown-toggle), .vote-actions .btn-group > button:not(:last-child):not(.dropdown-toggle),
 .vote-rank .btn-group > button:not(:last-child):not(.dropdown-toggle),
 .btn-group > .btn.dropdown-toggle-split:first-child,
-.btn-group > .dropdown-toggle-split#navbar-cta:first-child,
+.navbar .btn-group > .dropdown-toggle-split.navbar-cta:first-child,
 .vote-actions .btn-group > button.dropdown-toggle-split:first-child,
 .vote-rank .btn-group > button.dropdown-toggle-split:first-child,
 .btn-group > .btn-group:not(:last-child) > .btn,
-.btn-group > .btn-group:not(:last-child) > #navbar-cta,
+.navbar .btn-group > .btn-group:not(:last-child) > .navbar-cta,
 .vote-actions .btn-group > .btn-group:not(:last-child) > button,
 .vote-rank .btn-group > .btn-group:not(:last-child) > button {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
-.btn-group > .btn:nth-child(n+3), .btn-group > #navbar-cta:nth-child(n+3), .vote-actions .btn-group > button:nth-child(n+3),
+.btn-group > .btn:nth-child(n+3), .navbar .btn-group > .navbar-cta:nth-child(n+3), .vote-actions .btn-group > button:nth-child(n+3),
 .vote-rank .btn-group > button:nth-child(n+3),
 .btn-group > :not(.btn-check) + .btn,
-.btn-group > :not(.btn-check) + #navbar-cta,
+.navbar .btn-group > :not(.btn-check) + .navbar-cta,
 .vote-actions .btn-group > :not(.btn-check) + button,
 .vote-rank .btn-group > :not(.btn-check) + button,
 .btn-group > .btn-group:not(:first-child) > .btn,
-.btn-group > .btn-group:not(:first-child) > #navbar-cta,
+.navbar .btn-group > .btn-group:not(:first-child) > .navbar-cta,
 .vote-actions .btn-group > .btn-group:not(:first-child) > button,
 .vote-rank .btn-group > .btn-group:not(:first-child) > button {
   border-top-left-radius: 0;
@@ -3796,13 +3796,13 @@ fieldset:disabled .vote-rank button,
 }
 
 .btn-sm + .dropdown-toggle-split, .vote-actions button.vote-actions-change-vote + .dropdown-toggle-split,
-.vote-rank button.vote-actions-change-vote + .dropdown-toggle-split, .btn-group-sm > .btn + .dropdown-toggle-split, .btn-group-sm > #navbar-cta + .dropdown-toggle-split, .vote-actions .btn-group-sm > button + .dropdown-toggle-split,
+.vote-rank button.vote-actions-change-vote + .dropdown-toggle-split, .btn-group-sm > .btn + .dropdown-toggle-split, .navbar .btn-group-sm > .navbar-cta + .dropdown-toggle-split, .vote-actions .btn-group-sm > button + .dropdown-toggle-split,
 .vote-rank .btn-group-sm > button + .dropdown-toggle-split {
   padding-right: 0.375rem;
   padding-left: 0.375rem;
 }
 
-.btn-lg + .dropdown-toggle-split, .btn-group-lg > .btn + .dropdown-toggle-split, .btn-group-lg > #navbar-cta + .dropdown-toggle-split, .vote-actions .btn-group-lg > button + .dropdown-toggle-split,
+.btn-lg + .dropdown-toggle-split, .btn-group-lg > .btn + .dropdown-toggle-split, .navbar .btn-group-lg > .navbar-cta + .dropdown-toggle-split, .vote-actions .btn-group-lg > button + .dropdown-toggle-split,
 .vote-rank .btn-group-lg > button + .dropdown-toggle-split {
   padding-right: 0.75rem;
   padding-left: 0.75rem;
@@ -3813,33 +3813,33 @@ fieldset:disabled .vote-rank button,
   align-items: flex-start;
   justify-content: center;
 }
-.btn-group-vertical > .btn, .btn-group-vertical > #navbar-cta, .vote-actions .btn-group-vertical > button,
+.btn-group-vertical > .btn, .navbar .btn-group-vertical > .navbar-cta, .vote-actions .btn-group-vertical > button,
 .vote-rank .btn-group-vertical > button,
 .btn-group-vertical > .btn-group {
   width: 100%;
 }
-.btn-group-vertical > .btn:not(:first-child), .btn-group-vertical > #navbar-cta:not(:first-child), .vote-actions .btn-group-vertical > button:not(:first-child),
+.btn-group-vertical > .btn:not(:first-child), .navbar .btn-group-vertical > .navbar-cta:not(:first-child), .vote-actions .btn-group-vertical > button:not(:first-child),
 .vote-rank .btn-group-vertical > button:not(:first-child),
 .btn-group-vertical > .btn-group:not(:first-child) {
   margin-top: calc(-1 * var(--bs-border-width));
 }
-.btn-group-vertical > .btn:not(:last-child):not(.dropdown-toggle), .btn-group-vertical > #navbar-cta:not(:last-child):not(.dropdown-toggle), .vote-actions .btn-group-vertical > button:not(:last-child):not(.dropdown-toggle),
+.btn-group-vertical > .btn:not(:last-child):not(.dropdown-toggle), .navbar .btn-group-vertical > .navbar-cta:not(:last-child):not(.dropdown-toggle), .vote-actions .btn-group-vertical > button:not(:last-child):not(.dropdown-toggle),
 .vote-rank .btn-group-vertical > button:not(:last-child):not(.dropdown-toggle),
 .btn-group-vertical > .btn-group:not(:last-child) > .btn,
-.btn-group-vertical > .btn-group:not(:last-child) > #navbar-cta,
+.navbar .btn-group-vertical > .btn-group:not(:last-child) > .navbar-cta,
 .vote-actions .btn-group-vertical > .btn-group:not(:last-child) > button,
 .vote-rank .btn-group-vertical > .btn-group:not(:last-child) > button {
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
 }
-.btn-group-vertical > .btn:nth-child(n+3), .btn-group-vertical > #navbar-cta:nth-child(n+3), .vote-actions .btn-group-vertical > button:nth-child(n+3),
+.btn-group-vertical > .btn:nth-child(n+3), .navbar .btn-group-vertical > .navbar-cta:nth-child(n+3), .vote-actions .btn-group-vertical > button:nth-child(n+3),
 .vote-rank .btn-group-vertical > button:nth-child(n+3),
 .btn-group-vertical > :not(.btn-check) + .btn,
-.btn-group-vertical > :not(.btn-check) + #navbar-cta,
+.navbar .btn-group-vertical > :not(.btn-check) + .navbar-cta,
 .vote-actions .btn-group-vertical > :not(.btn-check) + button,
 .vote-rank .btn-group-vertical > :not(.btn-check) + button,
 .btn-group-vertical > .btn-group:not(:first-child) > .btn,
-.btn-group-vertical > .btn-group:not(:first-child) > #navbar-cta,
+.navbar .btn-group-vertical > .btn-group:not(:first-child) > .navbar-cta,
 .vote-actions .btn-group-vertical > .btn-group:not(:first-child) > button,
 .vote-rank .btn-group-vertical > .btn-group:not(:first-child) > button {
   border-top-left-radius: 0;
@@ -4882,7 +4882,7 @@ fieldset:disabled .vote-rank button,
   display: none;
 }
 
-.btn .badge, #navbar-cta .badge, .vote-actions button .badge,
+.btn .badge, .navbar .navbar-cta .badge, .vote-actions button .badge,
 .vote-rank button .badge {
   position: relative;
   top: -1px;
@@ -6832,7 +6832,7 @@ fieldset:disabled .vote-rank button,
   background-color: currentcolor;
   opacity: 0.5;
 }
-.placeholder.btn::before, .placeholder#navbar-cta::before, .vote-actions button.placeholder::before,
+.placeholder.btn::before, .navbar .placeholder.navbar-cta::before, .vote-actions button.placeholder::before,
 .vote-rank button.placeholder::before {
   display: inline-block;
   content: "";
@@ -12115,7 +12115,7 @@ form .footnote {
   appearance: auto;
 }
 
-.btn-primary, #navbar-cta, .vote-actions button.vote-actions-vote, .vote-actions button.vote-actions-rank,
+.btn-primary, .navbar .navbar-cta, .vote-actions button.vote-actions-vote, .vote-actions button.vote-actions-rank,
 .vote-rank button.vote-actions-vote,
 .vote-rank button.vote-actions-rank {
   color: #fff !important;
@@ -12852,13 +12852,15 @@ div.message.hidden {
 .navbar button:focus {
   color: #2487ce;
 }
+.navbar {
+  /* Needs to be under #header for precedence */
+}
+.navbar .navbar-cta {
+  margin-left: 8px;
+}
 
 .navbar-brand {
   margin: -15px 0;
-}
-
-#navbar-cta {
-  margin-left: 8px;
 }
 
 #funding-cycle-selector {

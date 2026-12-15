@@ -7,6 +7,8 @@
  * @var bool $hasReportableProjects
  * @var bool $hasLoans
  * @var object $appView
+ * @var bool $acceptingApplications
+ * @var bool $acceptingVotes
  */
 $hasProjects ??= false;
 $isAdmin ??= false;
@@ -18,11 +20,6 @@ $links = [
     [
         'Home',
         '/',
-        ['class' => 'nav-link']
-    ],
-    [
-        'Vote',
-        ['controller' => 'Votes', 'action' => 'index', 'prefix' => false],
         ['class' => 'nav-link']
     ],
     [
@@ -184,13 +181,21 @@ $echoLinks = function (\Cake\View\View $appView, $links, $navbarItemClass = 'nav
                             ) ?>
                         </li>
                     <?php endif; ?>
-                    <li>
+                    <li class="nav-item">
+                        <?= $this->Html->link(
+                            'Vote',
+                            ['controller' => 'Votes', 'action' => 'index', 'prefix' => false],
+                            [
+                                'class' => 'nav-link' . ($acceptingVotes ? ' navbar-cta' : ''),
+                            ]
+                        ) ?>
+                    </li>
+                    <li class="nav-item">
                         <?= $this->Html->link(
                             'Apply',
                             ['controller' => 'Projects', 'action' => 'apply', 'prefix' => false],
                             [
-                                'class' => 'nav-link',
-                                'id' => 'navbar-cta',
+                                'class' => 'nav-link' . ($acceptingApplications ? ' navbar-cta' : ''),
                             ]
                         ) ?>
                     </li>

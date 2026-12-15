@@ -86,14 +86,18 @@ class AppController extends Controller
         $hasProjects = $authUser && $projectsTable->userHasProjects($authUser->id);
         $hasLoans = $hasProjects && $projectsTable->userHasPendingOrAwardedLoans($authUser->id);
         $hasReportableProjects = $hasLoans && $projectsTable->userHasReportableProjects($authUser->id);
+        $acceptingVotes = $this->fetchTable('FundingCycles')->find('currentVoting')->count() > 0;
+        $acceptingApplications = $this->fetchTable('FundingCycles')->find('currentApplying')->count() > 0;
 
         $this->set(compact(
+            'acceptingApplications',
+            'acceptingVotes',
             'authUser',
+            'hasLoans',
             'hasProjects',
+            'hasReportableProjects',
             'isAdmin',
             'isLoggedIn',
-            'hasReportableProjects',
-            'hasLoans',
         ));
 }
 

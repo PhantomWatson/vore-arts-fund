@@ -759,15 +759,16 @@ article.note {
     button:focus {
         color: $theme-link-hover-color;
     }
+
+    /* Needs to be under #header for precedence */
+    .navbar-cta {
+        @extend .btn, .btn-primary;
+        margin-left: 8px;
+    }
 }
 
 .navbar-brand {
     margin: -15px 0;
-}
-
-#navbar-cta {
-    @extend .btn, .btn-primary;
-    margin-left: 8px;
 }
 
 #funding-cycle-selector {
