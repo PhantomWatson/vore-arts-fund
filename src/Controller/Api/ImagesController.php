@@ -83,7 +83,7 @@ class ImagesController extends ApiController
         if ($image) {
             $user = $this->getAuthUser();
 
-            if (!$imagesTable->isOwnedBy($image->id, $user->id)) {
+            if (!$imagesTable->isOwnedBy($image->id, $user->id) && !$user->is_admin) {
                 throw new ForbiddenException();
             }
 
