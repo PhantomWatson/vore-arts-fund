@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Controller\Component\ProjectFormsComponent;
 use App\Event\MailListener;
 use App\Model\Entity\Note;
 use App\Model\Entity\Project;
@@ -18,11 +19,17 @@ use Cake\Http\Response;
  * @property \App\Model\Table\ProjectsTable $Projects
  * @property \App\Model\Table\CategoriesTable $Categories
  * @property \App\Model\Table\ImagesTable $Images
- * @link https://book.cakephp.org/3.0/en/controllers/pages-controller.html
+ * @property ProjectFormsComponent $ProjectForms
  */
 
 class ProjectsController extends AdminController
 {
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->loadComponent('ProjectForms');
+    }
 
     public function beforeFilter(EventInterface $event): void
     {
@@ -393,5 +400,64 @@ class ProjectsController extends AdminController
         $this->setReviewBreadcrumbs($project);
 
         sodium_memzero($decrypted);
+    }
+
+    /**
+     * Allows an admin to edit most of the fields of a project
+     *
+     * @param int $projectId
+     * @return Response|null
+     */
+    public function edit(int $projectId): ?Response
+    {
+        $project = $this->Projects->getForForm($projectId);
+        $this->title('Edit Project: ' . $project->title);
+
+        $this->ProjectForms->setProjectVars();
+        $this->set('toLoad', $this->getAppFiles('image-uploader/dist', 'image-uploader/dist/styles'));
+
+        // Process form
+        if ($this->request->is('put')) {
+            $data = $this->request->getData();
+
+            $project = $this->Projects->patchEntity($project, $data, ['associated' => ['Answers']]);
+            if ($this->Projects->save($project)) {
+                $this->Flash->success('Project updated');
+                $this->ProjectForms->processImages($data, $project, $this->getAuthUser()->id);
+
+                return $this->redirect(['action' => 'review', 'id' => $projectId]);
+            }
+
+            $this->Flash->error(
+                'Project could not be updated. Details: ' . $this->getEntityErrorDetails($project)
+            );
+        }
+
+        // Breadcrumb links
+        $this->addBreadcrumb(
+            $project->funding_cycle->name,
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Projects',
+                'action' => 'index',
+                'id' => $project->funding_cycle_id,
+            ]
+        );
+        $this->addBreadcrumb(
+            $project->title,
+            [
+                'prefix' => 'Admin',
+                'controller' => 'Projects',
+                'action' => 'review',
+                'id' => $project->id,
+            ]
+        );
+        $this->setCurrentBreadcrumb('Edit');
+
+        $this->set([
+            'project' => $project,
+        ]);
+
+        return null;
     }
 }

@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 namespace App\Controller\My;
 
+use App\Controller\Component\ProjectFormsComponent;
 use App\Controller\ProjectsController as BaseProjectsController;
 use App\Model\Entity\Note;
 use App\Model\Entity\Project;
 use App\Model\Table\NotesTable;
+use App\Model\Table\ProjectsTable;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
@@ -16,14 +18,22 @@ use Cake\ORM\TableRegistry;
 /**
  * ProjectsController
  *
- * @property \App\Model\Table\ProjectsTable $Projects
+ * @property ProjectsTable $Projects
  * @property \App\Model\Table\CategoriesTable $Categories
  * @property \App\Model\Table\FundingCyclesTable $FundingCycles
  * @property \App\Model\Table\ImagesTable $ProjectImages
+ * @property ProjectFormsComponent $ProjectForms
  */
 class ProjectsController extends BaseProjectsController
 {
-    private \App\Model\Table\ProjectsTable $Projects;
+    private ProjectsTable $Projects;
+
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->loadComponent('ProjectForms');
+    }
 
     /**
      * @param EventInterface $event
@@ -102,7 +112,7 @@ class ProjectsController extends BaseProjectsController
         $this->title('Update and Submit');
         $this->viewBuilder()->setTemplate('/Projects/form');
         $this->setFromNow($project->getSubmitDeadline());
-        $this->setProjectVars();
+        $this->ProjectForms->setProjectVars();
         $this->set('toLoad', $this->getAppFiles('image-uploader/dist', 'image-uploader/dist/styles'));
 
         // Process form

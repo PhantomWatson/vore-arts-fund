@@ -51,9 +51,22 @@ $alertIcon = '<i class="fa-solid fa-circle-exclamation" style="color: red;"></i>
 <div class="tab-content mt-3">
     <div class="tab-pane show active" id="overview-section" role="tabpanel" aria-labelledby="overview-tab">
         <section>
-            <h2>
+            <h2 style="display: inline-block; margin-right: 1em;">
                 Application
             </h2>
+            <?= $this->Html->link(
+                'Edit',
+                [
+                    'prefix' => 'Admin',
+                    'controller' => 'Projects',
+                    'action' => 'edit',
+                    $project->id,
+                ],
+                [
+                    'class' => 'btn btn-primary btn-sm mb-2',
+                ]
+            ) ?>
+
             <table class="table project-overview-table">
                 <tbody>
                 <tr>

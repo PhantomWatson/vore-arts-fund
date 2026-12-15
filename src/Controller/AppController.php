@@ -25,7 +25,9 @@ class AppController extends Controller
     protected string $currentBreadcrumb = '';
 
     protected string $errorContactMsg = 'Please <a href="/contact">contact us</a> if you need assistance.';
-    protected string $errorTryAgainContactMsg =
+
+    // Public because it's used by ProjectFormsComponent
+    public string $errorTryAgainContactMsg =
         'Please try again, and <a href="/contact">contact us</a> if you need assistance.';
 
     /**

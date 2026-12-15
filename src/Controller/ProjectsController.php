@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Application;
+use App\Controller\Component\ProjectFormsComponent;
 use App\ImageProcessor;
 use App\Model\Entity\Project;
-use App\Model\Entity\ProjectImage;
 use App\Model\Entity\Transaction;
 use App\Model\Table\CategoriesTable;
 use App\Model\Table\FundingCyclesTable;
@@ -15,7 +15,6 @@ use Cake\Database\Expression\QueryExpression;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
-use Cake\Log\Log;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\TableRegistry;
 use Exception;
@@ -27,12 +26,20 @@ use Exception;
  * @property \App\Model\Table\CategoriesTable $Categories
  * @property \App\Model\Table\FundingCyclesTable $FundingCycles
  * @property \App\Model\Table\ImagesTable $Images
+ * @property ProjectFormsComponent $ProjectForms
  */
 class ProjectsController extends AppController
 {
     private FundingCyclesTable $FundingCycles;
     private CategoriesTable $Categories;
     private ProjectImagesTable $ProjectImages;
+
+    public function initialize(): void
+    {
+        parent::initialize();
+
+        $this->loadComponent('ProjectForms');
+    }
 
     public function beforeFilter(EventInterface $event): void
     {
@@ -125,7 +132,7 @@ class ProjectsController extends AppController
 
         // Set up view vars
         $this->viewBuilder()->setTemplate('form');
-        $this->setProjectVars();
+        $this->ProjectForms->setProjectVars();
         $this->setFromNow($fundingCycle->application_end_local);
         $this->set('toLoad', $this->getAppFiles('image-uploader/dist', 'image-uploader/dist/styles'));
         $hasPastProjects = $this->Projects
@@ -273,62 +280,9 @@ class ProjectsController extends AppController
             );
         }
 
-        $this->processImages($data, $project);
+        $this->ProjectForms->processImages($data, $project, $this->getAuthUser()->id);
 
         return $project;
-    }
-
-    /**
-     * @param array $data Request data
-     * @param \App\Model\Entity\Project $project
-     * @return void
-     */
-    protected function processImages(array $data, Project $project): void
-    {
-        foreach ($data['images'] ?? [] as $key => $data) {
-            $weight = $key + 1;
-            $filename = $data['filename'] ?? null;
-            $caption = $data['caption'] ?? '';
-
-            // Find or create image
-            /** @var ProjectImage|null $image */
-            $image = $this->ProjectImages->getByFilename($filename);
-            if ($image) {
-                // Validate to prevent the user from manipulating someone else's image
-                if ($image->project_id != $project->id) {
-                    Log::error(
-                        'User ' . $this->getAuthUser()->id . ' attempted to update image ' . $filename
-                        . ' for project ' . $project->id . ', but that image belongs to project '
-                        . $image->project_id,
-                    );
-                    $this->Flash->error(
-                        "The image $filename is not associated with project $project->id"
-                        . $this->errorTryAgainContactMsg,
-                        ['escape' => false],
-                    );
-                    continue;
-                }
-            } else {
-                /** @var \App\Model\Entity\ProjectImage $image */
-                $image = $this->ProjectImages->newEmptyEntity();
-                $image->project_id = $project->id;
-                $image->filename = $filename;
-            }
-
-            // Set new weight and caption
-            $image->weight = $weight;
-            $image->caption = $caption;
-            if (!$this->ProjectImages->save($image)) {
-                Log::error(
-                    'Error saving image for project ' . $project->id . ': ' . json_encode($image->getErrors()),
-                );
-                $this->Flash->error(
-                    'There was an error saving an image. Details: Record could not be added to database. '
-                    . $this->errorTryAgainContactMsg,
-                    ['escape' => false],
-                );
-            }
-        }
     }
 
     /**
@@ -396,22 +350,6 @@ class ProjectsController extends AppController
         $this->setCurrentBreadcrumb($project->title);
 
         return null;
-    }
-
-    /**
-     * Sets view variables needed by the application form
-     *
-     * @return void
-     */
-    protected function setProjectVars()
-    {
-        /** @var \App\Model\Entity\FundingCycle $fundingCycle */
-        $fundingCycle = $this->FundingCycles->find('currentApplying')->first();
-        $categories = $this->Categories->getOrdered();
-        $deadline = $fundingCycle?->application_end_local->format('F j, Y');
-        $questionsTable = $this->fetchTable('Questions');
-        $questions = $questionsTable->find('forProject')->toArray();
-        $this->set(compact('categories', 'fundingCycle', 'deadline', 'questions'));
     }
 
     private function applyProjectIdToAnswers($data, $projectId): array
