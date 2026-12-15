@@ -56,14 +56,14 @@ const Project = (props) => {
   return (
     <>
       {props.project !== null &&
-        <Modal className="vote-project" show={true} onHide={props.handleClose}>
+        <Modal className="vote-project" show={true} onHide={props.handleClose} size="xl">
           <Modal.Header closeButton>
             <Modal.Title>
               {props.project.title}
             </Modal.Title>
           </Modal.Header>
 
-          <Modal.Body size="xl">
+          <Modal.Body>
             <p className="alert alert-info">
               Please scroll down to review all project details, then click <strong>Approve</strong> or <strong>Reject</strong>.
             </p>
