@@ -2,8 +2,9 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Project $project
- * @var array<string, string> $defaultFormTemplate
  */
+
+$defaultFormTemplate = include CONFIG . 'bootstrap_form.php';
 ?>
 
 <fieldset>

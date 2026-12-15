@@ -13,29 +13,10 @@
  */
 
 use App\Model\Entity\Project;
-use App\Model\Entity\ProjectImage;
 
 $formId = 'project-form';
-$defaultFormTemplate = include CONFIG . 'bootstrap_form.php';
 $data = $this->getRequest()->getData();
 $saveMode = $data['save-mode'] ?? null;
-
-// After a failed submission, re-populate with the submitted images rather than the saved ones
-/** @var list<array{
- *     caption: string,
- *     filename: string,
- *     id: int|null,
- *     weight: int|null
- * }> $preloadImageData
- */
-$preloadImageData = array_map(function (ProjectImage|array $image) {
-    return [
-        'caption' => $image['caption'] ?? '',
-        'filename' => $image['filename'] ?? null,
-        'id' => $image['id'] ?? null,
-        'weight' => $image['weight'] ?? null,
-    ];
-}, $data['images'] ?? $project->images ?? []);
 
 $getAgreementCheckedValue = function ($key, $data, $project)
 {
@@ -225,25 +206,10 @@ $getAgreementCheckedValue = function ($key, $data, $project)
         <?= $this->element('loan_terms') ?>
     </fieldset>
 
-    <?= $this->element(
-        'Projects/form/funding_request',
-        compact('fundingCycle', 'defaultFormTemplate')
-    ) ?>
-
-    <?= $this->element(
-        'Projects/form/project',
-        compact('questions')
-    ) ?>
-
-    <?= $this->element(
-        'Projects/form/images',
-        compact('preloadImageData', 'defaultFormTemplate')
-    ) ?>
-
-    <?= $this->element(
-        'Projects/form/mailing_address',
-        compact('project', 'defaultFormTemplate')
-    ) ?>
+    <?= $this->element('Projects/form/funding_request', compact('fundingCycle')) ?>
+    <?= $this->element('Projects/form/project', compact('questions')) ?>
+    <?= $this->element('Projects/form/images', compact('project')) ?>
+    <?= $this->element('Projects/form/mailing_address', compact('project')) ?>
 
     <div class="form-group save-mode">
         <div class="form-check">

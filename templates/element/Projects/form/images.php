@@ -1,13 +1,22 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var list<array{
- *      caption: string,
- *      filename: string,
- *      id: int|null,
- *      weight: int|null
- *  }> $preloadImageData
+ * @var \App\Model\Entity\Project $project
  */
+
+use App\Model\Entity\ProjectImage;
+
+$requestData = (array)$this->getRequest()->getData();
+
+// After a failed submission, re-populate with the submitted images rather than the saved ones
+$preloadImageData = array_map(function (ProjectImage|array $image) {
+    return [
+        'caption' => $image['caption'] ?? '',
+        'filename' => $image['filename'] ?? null,
+        'id' => $image['id'] ?? null,
+        'weight' => $image['weight'] ?? null,
+    ];
+}, $requestData['images'] ?? $project->images ?? []);
 ?>
 
 <fieldset>
