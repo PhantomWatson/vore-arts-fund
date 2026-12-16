@@ -186,7 +186,7 @@ $echoLinks = function (\Cake\View\View $appView, $links, $navbarItemClass = 'nav
                             'Vote',
                             ['controller' => 'Votes', 'action' => 'index', 'prefix' => false],
                             [
-                                'class' => 'nav-link' . ($acceptingVotes ? ' navbar-cta' : ''),
+                                'class' => 'nav-link' . (($acceptingVotes ?? false) ? ' navbar-cta' : ''),
                             ]
                         ) ?>
                     </li>
@@ -195,7 +195,7 @@ $echoLinks = function (\Cake\View\View $appView, $links, $navbarItemClass = 'nav
                             'Apply',
                             ['controller' => 'Projects', 'action' => 'apply', 'prefix' => false],
                             [
-                                'class' => 'nav-link' . ($acceptingApplications ? ' navbar-cta' : ''),
+                                'class' => 'nav-link' . (($acceptingApplications ?? false) ? ' navbar-cta' : ''),
                             ]
                         ) ?>
                     </li>
