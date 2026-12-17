@@ -1,17 +1,17 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\User $user
+ * @var \App\Model\Entity\User $authUser
  */
 ?>
 
 <?= $this->element('Users/account_nav') ?>
 
-<?php if ($user->is_verified): ?>
+<?php if ($authUser->is_verified): ?>
     <p class="alert alert-success verification__already-verified">
         Your phone number has already been verified
     </p>
-<?php else: ?>
+<?php elseif ($authUser->has_active_verification_code): ?>
     <?= $this->Form->create(null, ['id' => 'account-info-form']) ?>
     <fieldset>
         <?= $this->Form->control(
@@ -24,13 +24,27 @@
     </fieldset>
     <?= $this->Form->end() ?>
 
-    <?= $this->Form->postLink(
-        'Resend phone number verification code',
-        ['action' => 'verifyResend'],
-        ['class' => 'btn btn-secondary']
-    ) ?>
+    <p>
+        Didn't receive a code?
+
+        <?= $this->Form->postLink(
+            'Resend phone number verification code',
+            ['action' => 'verifyResend'],
+            ['class' => 'btn btn-secondary']
+        ) ?>
+    </p>
 
     <script>
         preventMultipleSubmit('#account-info-form');
     </script>
+<?php else: ?>
+    <div id="account-info-form">
+        <fieldset>
+            <?= $this->Form->postLink(
+                'Send phone number verification code',
+                ['action' => 'verifyResend'],
+                ['class' => 'btn btn-primary']
+            ) ?>
+        </fieldset>
+    </div>
 <?php endif; ?>

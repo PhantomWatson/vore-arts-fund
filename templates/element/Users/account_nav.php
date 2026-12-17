@@ -1,22 +1,34 @@
 <?php
 /**
  * @var \App\View\AppView $this
+ * @var \App\Model\Entity\User $authUser
  */
-$links = [
-    'Account info' => 'changeAccountInfo',
-    'Update password' => 'updatePassword',
-    'Verify phone number' => 'verify',
-];
+$activeAction = $this->getRequest()->getParam('action');
 ?>
 
 <ul class="nav nav-tabs" id="myTab" role="tablist">
-    <?php foreach ($links as $label => $action): ?>
-        <li class="nav-item" role="presentation">
-            <?= $this->Html->link(
-                $label,
-                ['action' => $action],
-                ['class' => 'nav-link' . ($this->getRequest()->getParam('action') == $action ? ' active' : '')]
-            ) ?>
-        </li>
-    <?php endforeach; ?>
+    <li class="nav-item" role="presentation">
+        <?= $this->Html->link(
+            'Account info',
+            ['action' => 'changeAccountInfo'],
+            ['class' => 'nav-link' . ($activeAction == 'changeAccountInfo' ? ' active' : '')]
+        ) ?>
+    </li>
+    <li class="nav-item" role="presentation">
+        <?= $this->Html->link(
+            'Update password',
+            ['action' => 'updatePassword'],
+            ['class' => 'nav-link' . ($activeAction == 'updatePassword' ? ' active' : '')]
+        ) ?>
+    </li>
+    <li class="nav-item" role="presentation">
+        <?= $this->Html->link(
+            ($authUser->is_verified ? '' : '<i class="fa-solid fa-circle-exclamation"></i> ') . 'Verify phone number',
+            ['action' => 'verify'],
+            [
+                'class' => 'nav-link' . ($activeAction == 'verify' ? ' active' : ''),
+                'escape' => false,
+            ]
+        ) ?>
+    </li>
 </ul>

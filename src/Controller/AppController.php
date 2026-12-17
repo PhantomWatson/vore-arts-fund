@@ -250,6 +250,21 @@ class AppController extends Controller
     }
 
     /**
+     * Reloads current user data from the database
+     *
+     * @return void
+     */
+    protected function refreshAuthUser(): void
+    {
+        $authUser = $this->getAuthUser();
+        if ($authUser) {
+            $this->Authentication->setIdentity(
+                $this->fetchTable('Users')->get($authUser->id)
+            );
+        }
+    }
+
+    /**
      * Takes an entity and returns a string that can be used in flash messages to describe validation errors
      *
      * Useful for when error messages aren't automatically displayed in a form

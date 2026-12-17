@@ -29,7 +29,7 @@ use Twilio\Rest\Client;
 class UsersController extends AppController
 {
     private string $verificationCodeSentMsg =
-        'Check for a text message containing your registration verification code. ' .
+        'Check for a text message containing your verification code. ' .
         'This code will be valid for the next 10 minutes.';
 
     /**
@@ -467,10 +467,10 @@ class UsersController extends AppController
     /**
      * User account verification page
      *
-     * @return null
+     * @return Response|null
      * @throws \Twilio\Exceptions\TwilioException
      */
-    public function verify()
+    public function verify(): ?Response
     {
         $this->addBreadcrumb('Account');
         $user = $this->getAuthUser();
@@ -478,20 +478,22 @@ class UsersController extends AppController
         if ($this->request->is('post')) {
             $data = $this->request->getData();
             if ($this->validate((string)$user->phone, $data['code'])) {
-                $this->Users->patchEntity($user, ['is_verified' => 1]);
+                $this->Users->patchEntity($user, ['is_verified' => true]);
                 $this->Users->save($user);
-                $this->Authentication->setIdentity($user);
+                $this->refreshAuthUser();
                 $this->Flash->success('Your phone number is now verified');
-                $this->redirect(['action' => 'account']);
-            } else {
-                $this->Flash->error(
-                    'Error verifying phone number. Please check to make sure you correctly entered the verification code that was texted to you. If the verification code was sent more than ten minutes ago, then it has expired, and you\'ll need to request a new code.'
-                );
+                return $this->redirect(['action' => 'account']);
             }
+
+            $this->Flash->error(
+                'Error verifying phone number. Please check to make sure you correctly entered the verification code that was texted to you. If the verification code was sent more than ten minutes ago, then it has expired, and you\'ll need to request a new code.'
+            );
         }
 
+        // Refresh user data to ensure that we have up-to-date (uncached) info
+        $this->refreshAuthUser();
+
         $this->title('Verify phone number');
-        $this->set(compact('user'));
 
         return null;
     }
@@ -510,11 +512,7 @@ class UsersController extends AppController
                 $this->Flash->success($this->verificationCodeSentMsg);
                 return $this->redirect(['action' => 'verify']);
             }
-            $this->Flash->error(
-                'There was an error sending a new verification code to your phone. ' .
-                'Please try again, and <a href="/contact">contact us</a> if you need assistance.',
-                ['escape' => false]
-            );
+            // Note that on failure, sendVerificationText() sets an error flash message
         }
 
         return $this->redirect(['action' => 'verify']);

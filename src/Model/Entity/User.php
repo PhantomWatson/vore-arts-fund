@@ -5,6 +5,7 @@ namespace App\Model\Entity;
 
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\Configure;
+use Cake\I18n\DateTime;
 use Cake\ORM\Entity;
 
 /**
@@ -24,6 +25,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime $modified
  * @property bool $is_super_admin
  * @property \Cake\I18n\DateTime|null $verification_code_sent
+ * @property bool $has_active_verification_code
  *
  * @property \App\Model\Entity\Project[] $projects
  * @property \App\Model\Entity\Message[] $messages
@@ -115,5 +117,20 @@ class User extends Entity
     protected function _getIsSuperAdmin(): bool
     {
         return $this->id == Configure::read('superAdminUserId');
+    }
+
+    /**
+     * Returns true if verification_code_sent is within the last 10 minutes
+     *
+     * @return bool
+     * @see \App\Model\Entity\User::$has_active_verification_code
+     */
+    protected function _getHasActiveVerificationCode(): bool
+    {
+        if (!$this->verification_code_sent) {
+            return false;
+        }
+
+        return $this->verification_code_sent >= new DateTime('-10 minutes');
     }
 }
