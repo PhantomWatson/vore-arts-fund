@@ -181,13 +181,20 @@ class UsersController extends AppController
     public function registered(): void
     {
         $user = $this->getAuthUser();
-        $shouldVerifyPhone = Configure::read('enablePhoneVerification') && ($user->phone ?? false) && !$user->is_verified;
-        $verificationCodeSent = $shouldVerifyPhone && $this->sendVerificationText($user);
-        $verificationCodeSentMsg = $this->verificationCodeSentMsg;
-        $shouldVerifyPhone = true;
-        $verificationCodeSent = false;
+        $shouldVerifyPhone = Configure::read('enablePhoneVerification')
+            && ($user->phone ?? false)
+            && !$user->is_verified;
+        if ($shouldVerifyPhone) {
+            $verificationCodeSent = $this->sendVerificationText($user);
+        }
+
         $this->title('Your account has been registered');
-        $this->set(compact('user', 'shouldVerifyPhone', 'verificationCodeSent', 'verificationCodeSentMsg'));
+        $this->set([
+            'user' => $user,
+            'shouldVerifyPhone' => true,
+            'verificationCodeSent' => $verificationCodeSent ?? false,
+            'verificationCodeSentMsg' => $this->verificationCodeSentMsg,
+        ]);
     }
 
     /**
