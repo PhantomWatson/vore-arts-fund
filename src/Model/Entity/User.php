@@ -32,7 +32,6 @@ use Cake\ORM\Entity;
  * @property \App\Model\Entity\Note[] $notes
  * @property \App\Model\Entity\Vote[] $votes
  * @property \App\Model\Entity\Bio|null $bio
- * @property int|null $verification_code
  * @property \Cake\I18n\DateTime|null $token_created_date
  */
 class User extends Entity
