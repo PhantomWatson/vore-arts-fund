@@ -490,6 +490,10 @@ class UsersController extends AppController
             );
         }
 
+        if (!$user->is_verified && $user->verification_code_sent && !$user->has_active_verification_code) {
+            $this->Flash->warning('Your verification code has expired. Please request a new code.');
+        }
+
         // Refresh user data to ensure that we have up-to-date (uncached) info
         $this->refreshAuthUser();
 
