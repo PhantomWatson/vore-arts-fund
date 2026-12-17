@@ -16,7 +16,10 @@
     <fieldset>
         <?= $this->Form->control(
             'code',
-            ['label' => 'Please enter the verification code that was sent to your phone'],
+            [
+                'label' => 'Please enter the verification code that was sent to your phone',
+                'type' => 'number',
+            ],
         ) ?>
         <button type="submit" class="btn btn-primary">
             Verify
