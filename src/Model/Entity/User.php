@@ -23,6 +23,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  * @property bool $is_super_admin
+ * @property \Cake\I18n\DateTime|null $verification_code_sent
  *
  * @property \App\Model\Entity\Project[] $projects
  * @property \App\Model\Entity\Message[] $messages
@@ -50,6 +51,7 @@ class User extends Entity
         'phone' => true,
         'is_admin' => true,
         'is_verified' => true,
+        'verification_code_sent' => true,
         'created' => true,
         'modified' => true,
         'projects' => true,

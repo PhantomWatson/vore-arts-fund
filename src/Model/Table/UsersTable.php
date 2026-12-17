@@ -134,6 +134,9 @@ class UsersTable extends Table
             ->maxLength('zipcode', 10)
             ->notEmptyString('zipcode');
 
+        $validator
+            ->dateTime('verification_code_sent');
+
         return $validator;
     }
 
