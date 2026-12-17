@@ -10,6 +10,8 @@ use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\BadRequestException;
 use Cake\Http\Response;
+use Cake\I18n\DateTime;
+use Cake\Log\Log;
 use Cake\Mailer\Mailer;
 use Cake\Routing\Router;
 use ReCaptcha\ReCaptcha;
@@ -180,7 +182,7 @@ class UsersController extends AppController
     {
         $user = $this->getAuthUser();
         $shouldVerifyPhone = Configure::read('enablePhoneVerification') && ($user->phone ?? false) && !$user->is_verified;
-        $verificationCodeSent = $shouldVerifyPhone && $this->sendVerificationText((string)$user->phone);
+        $verificationCodeSent = $shouldVerifyPhone && $this->sendVerificationText($user);
         $verificationCodeSentMsg = $this->verificationCodeSentMsg;
         $shouldVerifyPhone = true;
         $verificationCodeSent = false;
@@ -191,14 +193,14 @@ class UsersController extends AppController
     /**
      * Sends a verification text message
      *
-     * @param string $phone Phone number
+     * @param User $user
      * @return bool
      * @throws \Twilio\Exceptions\TwilioException
      * @throws BadRequestException
      */
-    private function sendVerificationText(string $phone): bool
+    private function sendVerificationText(User $user): bool
     {
-        $phone = User::cleanPhone($phone);
+        $phone = User::cleanPhone((string)$user->phone);
         $errorMsg = 'A verification code could not be sent to the provided phone number. ' .
             'In your account settings, please check your phone number and make sure it\'s correct, ' .
             'then request a verification code. ' . $this->errorContactMsg;
@@ -212,21 +214,26 @@ class UsersController extends AppController
         $twilio = new Client($accountSid, $authToken);
         $serviceSid = Configure::read('twilio_service_sid');
         try {
-            $verification = $twilio
+            $twilio
                 ->verify
                 ->v2
                 ->services($serviceSid)
                 ->verifications
-                ->create(
-                    '+1' . $phone,
-                    'sms',
-                );
+                ->create('+1' . $phone, 'sms');
         } catch (\Exception $e) {
             $this->Flash->error(
                 $errorMsg . ' Details: ' . $e->getMessage(),
                 ['escape' => false]
             );
             return false;
+        }
+
+        $user = $this->Users->patchEntity($user, ['verification_code_sent' => new DateTime()]);
+        if (!$this->Users->save($user)) {
+            Log::error(
+                'Failed to save verification_code_sent timestamp for user ' . $user->id
+                . '. Details: ' . json_encode($user->getErrors())
+            );
         }
 
         return true;
@@ -499,7 +506,7 @@ class UsersController extends AppController
     {
         if ($this->getRequest()->is('post')) {
             $user = $this->getAuthUser();
-            if ($this->sendVerificationText((string)$user->phone)) {
+            if ($this->sendVerificationText($user)) {
                 $this->Flash->success($this->verificationCodeSentMsg);
                 return $this->redirect(['action' => 'verify']);
             }
